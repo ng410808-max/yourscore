@@ -261,7 +261,7 @@
           <li>백분위를 그대로 쓰기 때문에 상위 1%와 상위 10%의 점수 차이는 크지 않아요. 극소수 고소득·고자산이 점수를 좌우하지 않게 했어요.</li>
           <li>가상 인구 30만 명 시뮬레이션(소득과 자산의 상관은 가계금융복지조사 분위표로 추정한 0.56 반영)으로 <b>딱 중간인 사람이 50점</b>이 되도록 맞췄어요. 등급은 동성 중 상위 0.1%(S+)·1%(S)·5%(A)·15%(B)·35%(C)·65%(D)·90%(E) 기준이에요.</li>
           <li>소득은 월 85만원 미만 단시간 일자리를 뺀 직장인과 비교해요. 나이는 평균 초혼연령, BMI는 대한비만학회 정상 범위를 기준으로 해요.</li>
-          <li>본인 자산은 예금·투자·집·연금을 더하고 대출을 빼서 순자산으로 비교하고, 대출은 연소득 대비 원리금 상환 비율(DSR)로 따로 평가해요. 주택담보·전세대출처럼 자산이 받쳐주는 대출보다 카드론·2금융권 같은 고금리 대출을 더 낮게 봐요.</li>
+          <li>본인 자산은 부동산·예금·주식·코인 등을 합친 금액에서 대출을 빼서 순자산으로 비교하고, 대출은 연소득 대비 원리금 상환 비율(DSR)로 따로 평가해요. 주택담보·전세대출처럼 자산이 받쳐주는 대출보다 카드론·2금융권 같은 고금리 대출을 더 낮게 봐요.</li>
           <li>학력·직업·주거·외모·성격 분포는 공식 통계가 부족해 추정치예요.</li>
         </ul>
       </details>
@@ -288,8 +288,8 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="bgm" src="assets/bgm.mp3" loop preload="none"></audio>
 
-<script src="config.js?v=20261201e"></script>
-<script src="calibration.js?v=20261201e"></script>
+<script src="config.js?v=20261201f"></script>
+<script src="calibration.js?v=20261201f"></script>
 <script>
 (function () {
   'use strict';
@@ -497,8 +497,8 @@
     }
     if (a.saving < 3) tryTip('저축 비율 한 단계 올리기', '월급의 ' + ['10~30%', '30~50%', '50% 이상'][a.saving], { saving: a.saving + 1 }, L.deposit);
     const save = a.income > 0 ? Math.round(a.income * 0.3 / 100) * 100 : 1200;
-    tryTip('1년 동안 ' + Y.won(save) + ' 모으기', '연소득의 30% 저축 기준', { assets: Object.assign({}, a.assets, { cash: (a.assets.cash || 0) + save }) }, a.age < 35 ? L.youth : L.stock);
-    if (a.debts.card > 0) tryTip('카드론·2금융권 대출 먼저 갚기', '고금리 대출은 금리가 높고 신용점수에도 불리해요', { debts: Object.assign({}, a.debts, { card: 0 }), assets: Object.assign({}, a.assets, { cash: Math.max(0, (a.assets.cash || 0) - a.debts.card) }) }, L.frugal);
+    tryTip('1년 동안 ' + Y.won(save) + ' 모으기', '연소득의 30% 저축 기준', { assets: (a.assets || 0) + save }, a.age < 35 ? L.youth : L.stock);
+    if (a.debts.card > 0) tryTip('카드론·2금융권 대출 먼저 갚기', '고금리 대출은 금리가 높고 신용점수에도 불리해요', { debts: Object.assign({}, a.debts, { card: 0 }), assets: Math.max(0, (a.assets || 0) - a.debts.card) }, L.frugal);
     if (Y.dsrOf(a.debts, a.income) > 0.4 && a.debts.credit > 0) tryTip('신용대출 줄여 DSR 40% 아래로', '대출 규제 기준선이 DSR 40%예요', { debts: Object.assign({}, a.debts, { credit: Math.round(a.debts.credit / 2) }) }, L.frugal);
     if (a.income > 0) tryTip('연소득 1,000만원 늘리기', '이직·부업·자격증으로', { income: a.income + 1000 }, L.sideJob);
     list.sort((x, y) => y.d - x.d);
@@ -673,7 +673,8 @@
         answers[q.id] = {}; q.fields.forEach((f, j) => { answers[q.id][f.key] = Math.round(parts[j]); });
         continue;
       }
-      const v = Number(vals[i]);
+      // 예전 링크(자산 4칸 입력)는 합계로 변환
+      const v = q.id === 'assets' && vals[i].includes('~') ? vals[i].split('~').reduce((x, y) => x + Number(y), 0) : Number(vals[i]);
       if (!Number.isFinite(v) || v < 0) return;
       if (q.type === 'choice') { if (!Number.isInteger(v) || v >= Y.optionsOf(q, sex).length) return; }
       else { const rg = Y.sliderRange(q, sex); if (v < rg.min || v > rg.max * 5 || v > 10000000) return; }

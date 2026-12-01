@@ -151,10 +151,10 @@
   const netWorthMedian = band => NW_AGE[band].med;
 
   // 자산·부채 합계
-  const ASSET_KEYS = ['cash', 'invest', 'realty', 'pension'];
   const DEBT_KEYS = ['mortgage', 'credit', 'card', 'student'];
   const sumOf = (o, keys) => keys.reduce((a, k) => a + (o && o[k] > 0 ? o[k] : 0), 0);
-  const netWorthOf = ans => sumOf(ans.assets, ASSET_KEYS) - sumOf(ans.debts, DEBT_KEYS);
+  const assetTotal = ans => (ans.assets > 0 ? ans.assets : 0);
+  const netWorthOf = ans => assetTotal(ans) - sumOf(ans.debts, DEBT_KEYS);
 
   // 부채 건전성: 연 원리금 추정 ÷ 연소득 (DSR). 금융위원회 스트레스 DSR 산정 방식을 단순화
   //  담보·전세대출: 잔액의 6%/년 (30년 분할·금리 4%대), 신용대출: 22%/년 (5년 분할 간주), 카드론·현금서비스·2금융권: 45%/년, 학자금: 6%/년
@@ -313,17 +313,13 @@
       ])
     },
     {
-      id: 'assets', group: '자산', name: '순자산', type: 'multi', title: '내 자산은 얼마인가요?',
-      hint: '부모님 돈은 빼고 본인 명의만. 대출은 다음 화면에서 따로 빼요',
+      id: 'assets', group: '자산', name: '순자산', type: 'slider', title: '내 자산은 모두 얼마인가요?',
+      hint: '부동산·보증금·예금·주식·코인 등을 대략 합친 금액. 대출은 다음 화면에서 빼요',
       weight: { male: 8, female: 6 }, latent: 'ses',
-      fields: [
-        { key: 'cash', label: '예금 · 적금 · 현금', sub: 'CMA, 청약통장 포함' },
-        { key: 'invest', label: '투자 자산', sub: '주식 · ETF · 펀드 · 코인 (현재 평가액)' },
-        { key: 'realty', label: '집 · 보증금', sub: '내 집 시세, 전세·월세 보증금' },
-        { key: 'pension', label: '연금 · 기타', sub: 'IRP · 연금저축 · 자동차 등 (선택)' }
-      ],
-      live: (c, o) => '총자산 <b>' + won(sumOf(o, ASSET_KEYS)) + '</b>',
-      value: (c, o) => {
+      slider: { log: [100, 1000000], unit: '만원', def: c => roundNice(netWorthMedian(c.band) * 1.4), zeroLabel: '거의 없음' },
+      display: v => v <= 0 ? '거의 없음' : '총 ' + won(v),
+      live: (c, v) => '본인 명의 자산만 · 부모님 돈은 빼고요',
+      value: (c, v) => {
         const nw = netWorthOf(c.answers), p = netWorthCdf(c.sex, c.band, nw);
         return { v: p, p, label: (nw < 0 ? '−' + won(-nw) : won(nw)), note: c.bandLabel + ' 가구 중 ' + topText(p) + ' (중앙값 ' + won(netWorthMedian(c.band)) + ', 2025 가계금융복지조사)' };
       }
@@ -339,7 +335,7 @@
         { key: 'student', label: '학자금 대출' }
       ],
       live: (c, o) => {
-        const nw = sumOf(c.answers.assets, ASSET_KEYS) - sumOf(o, DEBT_KEYS);
+        const nw = assetTotal(c.answers) - sumOf(o, DEBT_KEYS);
         const d = dsrOf(o, c.answers.income || 0);
         return '순자산 <b>' + (nw < 0 ? '−' + won(-nw) : won(nw)) + '</b> · ' + c.bandLabel + ' 중 <b>' + topText(netWorthCdf(c.sex, c.band, nw)) + '</b><br>DSR 약 ' + Math.round(d * 100) + '% · ' + dsrLabel(d);
       },
@@ -521,8 +517,8 @@
   const gradeOf = top => GRADES.find(g => top <= g.top) || GRADES[GRADES.length - 1];
 
   const api = {
-    AGE_BANDS, QUESTIONS, GROUPS, GRADES, NTS_TAIL, INCOME_MEDIAN, HEIGHT, BMI_DIST, NW_AGE, ASSET_KEYS, DEBT_KEYS,
-    normCdf, interp, clamp01, bandOf, bandLabel, incomeCdf, incomeMedianAnnual, netWorthCdf, netWorthMedian, netWorthOf, sumOf, dsrOf, debtScore, dsrLabel, parentAssetCdf,
+    AGE_BANDS, QUESTIONS, GROUPS, GRADES, NTS_TAIL, INCOME_MEDIAN, HEIGHT, BMI_DIST, NW_AGE, DEBT_KEYS,
+    normCdf, interp, clamp01, bandOf, bandLabel, incomeCdf, incomeMedianAnnual, netWorthCdf, netWorthMedian, netWorthOf, assetTotal, sumOf, dsrOf, debtScore, dsrLabel, parentAssetCdf,
     heightCdf, bmiScore, bmiLabel, ageScore, won, logSlider, roundNice, topText,
     optionsOf, sliderRange, ctxOf, evaluate, toFinal, topPercent, gradeOf
   };
