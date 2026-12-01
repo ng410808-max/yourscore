@@ -264,7 +264,7 @@
     {
       id: 'income', group: '소득', name: '연소득', type: 'slider', title: '세전 연소득은 얼마인가요?',
       hint: '근로·사업소득 합계. 같은 성별·나이대 직장인과 비교해요',
-      weight: { male: 20, female: 12 }, latent: 'ses',
+      weight: { male: 21, female: 13 }, latent: 'ses',
       slider: { log: [500, 100000], unit: '만원', def: c => roundNice(incomeMedianAnnual(c.sex, c.band)), zeroLabel: '소득 없음' },
       display: v => v <= 0 ? '소득 없음' : '연 ' + won(v),
       live: (c, v) => {
@@ -277,23 +277,55 @@
       }
     },
     {
-      id: 'job', group: '직업', name: '직업', type: 'choice', title: '지금 하는 일은요?', hint: '고용 안정성과 전망 기준',
-      weight: { male: 8, female: 8 }, latent: 'ses',
-      options: byShare([
-        { label: '무직 · 구직 중', share: 11 },
-        { label: '아르바이트 · 계약직', share: 19 },
-        { label: '중소기업 정규직', share: 27 },
-        { label: '자영업 · 프리랜서', sub: '안정적인 수입', share: 12 },
-        { label: '중견 · 대기업 정규직', share: 16 },
-        { label: '공무원 · 교사 · 공기업', sub: '군인 · 공공기관 포함', share: 10 },
-        { label: '전문직', sub: '의사 · 변호사 · 회계사 · 약사 등', share: 5 }
-      ])
+      id: 'job', group: '직업', name: '직업', type: 'choice', kind: 'score', shuffle: true,
+      title: '지금 어떤 일을 하고 있나요?', hint: '가장 가까운 것 하나. 육아휴직·병가 등 휴직 중이면 원래 직업을 골라주세요',
+      // 점수는 순위가 아니라 고용 안정성(정규직 여부·해고 위험·소득 변동)만 반영. 소득은 연소득 문항에서 따로 평가
+      weight: { male: 6, female: 6 }, latent: 'ses',
+      options: [
+        { g: '의료 · 전문 자격', label: '의사 · 치과의사 · 한의사', s: 1, share: 0.6 },
+        { g: '의료 · 전문 자격', label: '변호사 · 회계사 · 세무사 · 변리사', s: 0.95, share: 0.6 },
+        { g: '의료 · 전문 자격', label: '약사 · 수의사', s: 0.95, share: 0.3 },
+        { g: '의료 · 전문 자격', label: '간호사', s: 0.85, share: 2 },
+        { g: '의료 · 전문 자격', label: '의료기사 · 치료사', sub: '방사선 · 임상병리 · 물리 · 작업치료 등', s: 0.78, share: 1.5 },
+        { g: '의료 · 전문 자격', label: '건축사 · 감정평가사 · 노무사 등 자격 전문직', s: 0.82, share: 0.5 },
+        { g: '공공 · 교육', label: '공무원', sub: '행정 · 기술 · 연구직', s: 0.92, share: 3.5 },
+        { g: '공공 · 교육', label: '교사 · 교수', s: 0.92, share: 2 },
+        { g: '공공 · 교육', label: '경찰 · 소방 · 직업군인', s: 0.9, share: 1.5 },
+        { g: '공공 · 교육', label: '공기업 · 공공기관', s: 0.9, share: 2 },
+        { g: '공공 · 교육', label: '강사 · 학원 · 교육업', s: 0.5, share: 2 },
+        { g: '회사', label: '대기업', s: 0.86, share: 5 },
+        { g: '회사', label: '외국계 기업', s: 0.8, share: 1.5 },
+        { g: '회사', label: '금융권', sub: '은행 · 증권 · 보험 · 카드', s: 0.85, share: 2.5 },
+        { g: '회사', label: '중견기업', s: 0.72, share: 6 },
+        { g: '회사', label: '중소기업', s: 0.6, share: 16 },
+        { g: '회사', label: 'IT · 게임 · 플랫폼 기업', s: 0.72, share: 3 },
+        { g: '회사', label: '연구소 · 정부출연연구기관', s: 0.82, share: 1 },
+        { g: '회사', label: '파견 · 계약직', s: 0.38, share: 5 },
+        { g: '창업 · 자영업 · 프리랜서', label: '스타트업 재직', s: 0.58, share: 2.5 },
+        { g: '창업 · 자영업 · 프리랜서', label: '스타트업 창업 · 대표', s: 0.55, share: 0.8 },
+        { g: '창업 · 자영업 · 프리랜서', label: '자영업 · 가게 운영', s: 0.55, share: 7 },
+        { g: '창업 · 자영업 · 프리랜서', label: '프리랜서', sub: '디자인 · 개발 · 번역 · 영상 등', s: 0.5, share: 3.5 },
+        { g: '창업 · 자영업 · 프리랜서', label: '크리에이터 · 작가 · 예술가', s: 0.45, share: 1.2 },
+        { g: '창업 · 자영업 · 프리랜서', label: '부동산 임대 · 투자업', s: 0.6, share: 0.5 },
+        { g: '기술 · 현장 · 서비스', label: '전문 기술직', sub: '전기 · 설비 · 정비 · 건설 기능 등', s: 0.65, share: 5 },
+        { g: '기술 · 현장 · 서비스', label: '생산 · 제조 현장직', s: 0.6, share: 4 },
+        { g: '기술 · 현장 · 서비스', label: '서비스 · 판매직', sub: '매장 · 고객응대 · 미용 · 요식업 등', s: 0.48, share: 6 },
+        { g: '기술 · 현장 · 서비스', label: '운전 · 물류 · 배송', s: 0.5, share: 3 },
+        { g: '기술 · 현장 · 서비스', label: '농업 · 어업', s: 0.55, share: 0.5 },
+        { g: '기술 · 현장 · 서비스', label: '아르바이트 · 단기 일자리', s: 0.32, share: 7 },
+        { g: '지금은 일하지 않아요', label: '실업급여 받으며 구직 중', s: 0.42, share: 2 },
+        { g: '지금은 일하지 않아요', label: '학생 · 대학원생', s: 0.48, share: 3 },
+        { g: '지금은 일하지 않아요', label: '시험 준비 중', sub: '고시 · 공무원 · 임용 · 자격증', s: 0.42, share: 2 },
+        { g: '지금은 일하지 않아요', label: '자산 · 임대소득으로 쉬는 중', s: 0.7, share: 0.5 },
+        { g: '지금은 일하지 않아요', label: '이직 · 창업 준비하며 쉬는 중', s: 0.45, share: 1.5 },
+        { g: '지금은 일하지 않아요', label: '건강 · 가족 돌봄 등으로 쉬는 중', s: 0.35, share: 3 }
+      ]
     },
     {
-      id: 'tenure', group: '직업', name: '소득 안정성', type: 'choice', title: '지금 일을 한 지 얼마나 됐나요?', hint: '자영업은 사업 기간, 이직했다면 같은 업계 경력',
-      weight: { male: 2, female: 2 }, latent: 'ses',
+      id: 'tenure', group: '직업', name: '경력', type: 'choice', title: '같은 분야에서 일한 경력은?', hint: '이직·창업했어도 같은 분야 경력은 포함. 쉬는 중이면 직전까지 경력',
+      weight: { male: 3, female: 3 }, latent: 'ses',
       options: byShare([
-        { label: '일하고 있지 않다', share: 11 },
+        { label: '아직 없다', share: 11 },
         { label: '1년 미만', share: 20 },
         { label: '1 ~ 3년', share: 26 },
         { label: '3 ~ 5년', share: 16 },
@@ -485,7 +517,7 @@
   function evaluate(q, ctx, ans) {
     if (q.type === 'choice') {
       const o = optionsOf(q, ctx.sex)[ans];
-      if (q.kind === 'score') return { v: o.s, label: o.label, note: q.id === 'housing' ? '청년 가구 자가 비율 12.2% (2024 주거실태조사)' : '' };
+      if (q.kind === 'score') return { v: o.s, label: o.label, note: q.id === 'housing' ? '청년 가구 자가 비율 12.2% (2024 주거실태조사)' : q.id === 'job' ? '고용 안정성 기준 (소득은 연소득 문항에서 따로 평가)' : '' };
       return { v: o.p, p: o.p, label: o.label, note: topText(o.p) + (['face', 'personality', 'job', 'saving', 'parentCare', 'tenure'].includes(q.id) ? ' (추정)' : '') };
     }
     return q.value(ctx, ans);

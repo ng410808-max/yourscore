@@ -62,6 +62,10 @@
   .q-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 4px; line-height: 1.35; }
   .q-hint { font-size: 14px; color: var(--muted); margin: 0 0 20px; min-height: 1em; }
   .opts { display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+  .opts.compact { gap: 8px; }
+  .opts.compact .opt { min-height: 48px; padding: 10px 14px; }
+  .opt-group { font-size: 13px; font-weight: 700; color: var(--muted); margin: 10px 2px -2px; }
+  .opt-group:first-child { margin-top: 0; }
   .opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 14px 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); text-align: left; cursor: pointer; transition: border-color .12s, background .12s, transform .1s; }
   .opt:active { transform: scale(.985); }
   .opt .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: grid; place-items: center; }
@@ -290,8 +294,8 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="bgm" src="assets/bgm.mp3" loop preload="none"></audio>
 
-<script src="config.js?v=20261201g"></script>
-<script src="calibration.js?v=20261201g"></script>
+<script src="config.js?v=20261201h"></script>
+<script src="calibration.js?v=20261201h"></script>
 <script>
 (function () {
   'use strict';
@@ -335,11 +339,31 @@
   }
 
   let locking = false;
+  // 순위가 드러나지 않도록 그룹과 항목 순서를 섞음 (한 번 섞은 순서는 이번 테스트 동안 유지)
+  function shuffled(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function orderOf(q) {
+    state.order = state.order || {};
+    if (!state.order[q.id]) {
+      const opts = Y.optionsOf(q, state.sex).map((o, i) => ({ o, i }));
+      const groups = [...new Set(opts.map(x => x.o.g))];
+      const rest = groups.filter(g => g !== '지금은 일하지 않아요');
+      const gs = shuffled(rest).concat(groups.includes('지금은 일하지 않아요') ? ['지금은 일하지 않아요'] : []);
+      state.order[q.id] = gs.map(g => ({ g, items: shuffled(opts.filter(x => x.o.g === g)) }));
+    }
+    return state.order[q.id];
+  }
   function renderChoice(q, body) {
     $('#nextWrap').hidden = true;
     const box = document.createElement('div');
     box.className = 'opts'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-labelledby', 'qTitle');
-    Y.optionsOf(q, state.sex).forEach((o, i) => {
+    if (q.shuffle) box.classList.add('compact');
+    const plan = q.shuffle ? orderOf(q) : [{ g: null, items: Y.optionsOf(q, state.sex).map((o, i) => ({ o, i })) }];
+    plan.forEach(sec => {
+      if (sec.g) { const h = document.createElement('div'); h.className = 'opt-group'; h.textContent = sec.g; box.appendChild(h); }
+      sec.items.forEach(({ o, i }) => addOpt(o, i));
+    });
+    body.appendChild(box);
+    function addOpt(o, i) {
       const b = document.createElement('button');
       const sel = state.answers[q.id] === i;
       b.type = 'button'; b.className = 'opt' + (sel ? ' sel' : '');
@@ -355,8 +379,7 @@
         setTimeout(() => { locking = false; next(); }, 220);
       });
       box.appendChild(b);
-    });
-    body.appendChild(box);
+    }
   }
 
   // 로그 슬라이더에서 +/- 버튼 간격
@@ -448,7 +471,7 @@
   }
   $('#backBtn').addEventListener('click', () => { if (state.step === 0) { show('intro'); return; } state.step--; renderQuestion(); });
   document.querySelectorAll('[data-sex]').forEach(b => b.addEventListener('click', () => {
-    state.sex = b.dataset.sex; state.answers = {}; state.step = 0;
+    state.sex = b.dataset.sex; state.answers = {}; state.step = 0; state.order = {};
     if (musicOn && bgm.paused) playMusic();
     show('quiz'); renderQuestion();
   }));
@@ -519,7 +542,7 @@
 
   // ---------- 결과 ----------
   let last = null;
-  function encode(sex, answers) { return 'r=' + (sex === 'male' ? 'm' : 'f') + '-' + QS.map(q => q.type === 'multi' ? q.fields.map(f => answers[q.id][f.key] || 0).join('~') : (q.slider && q.slider.flag ? (answers[q.id].total || 0) + '~' + (answers[q.id].high ? 1 : 0) : answers[q.id])).join('.'); }
+  function encode(sex, answers) { return 'r2=' + (sex === 'male' ? 'm' : 'f') + '-' + QS.map(q => q.type === 'multi' ? q.fields.map(f => answers[q.id][f.key] || 0).join('~') : (q.slider && q.slider.flag ? (answers[q.id].total || 0) + '~' + (answers[q.id].high ? 1 : 0) : answers[q.id])).join('.'); }
   function finish() {
     const hash = encode(state.sex, state.answers);
     history.replaceState(null, '', '#' + hash);
@@ -671,10 +694,12 @@
 
   // ---------- 공유 링크 복원 ----------
   function fromHash() {
-    const m = location.hash.match(/^#r=([mf])-([\d.~]+)$/);
+    const m = location.hash.match(/^#r(2?)=([mf])-([\d.~]+)$/);
     if (!m) return;
-    const sex = m[1] === 'm' ? 'male' : 'female';
-    const vals = m[2].split('.');
+    const sex = m[2] === 'm' ? 'male' : 'female';
+    const legacy = m[1] !== '2'; // 직업 선택지가 7개이던 시절 링크
+    const vals = m[3].split('.');
+    if (legacy) { const ji = QS.findIndex(q => q.id === 'job'); const map = [35, 30, 15, 21, 11, 6, 1]; if (vals[ji] in map) vals[ji] = String(map[+vals[ji]]); }
     if (vals.length !== QS.length) return;
     const answers = {};
     for (let i = 0; i < QS.length; i++) {

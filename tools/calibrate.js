@@ -74,7 +74,7 @@ function simulate(sex) {
         }
         else if (q.type === 'choice') {
           const os = Y.optionsOf(q, sex);
-          if (q.kind === 'score') { const tot = os.reduce((a, o) => a + o.share, 0); let c = 0, pick = os.at(-1); for (const o of os) { c += o.share / tot; if (u < c) { pick = o; break; } } v = pick.s; }
+          if (q.kind === 'score') { const so = os.slice().sort((x, y) => x.s - y.s); const tot = so.reduce((a, o) => a + o.share, 0); let c = 0, pick = so.at(-1); for (const o of so) { c += o.share / tot; if (u < c) { pick = o; break; } } v = pick.s; }
           else { const o = os.find(o => u < o.hi) || os.at(-1); v = o.p; }
         }
         else v = Math.max(MIN_P[q.id] || 0, u);
