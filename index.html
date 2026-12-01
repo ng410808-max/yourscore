@@ -135,7 +135,6 @@
   .btn { min-height: 52px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; width: 100%; }
   .btn:disabled { opacity: .4; cursor: default; }
   .btn.primary { background: var(--primary); color: var(--primary-ink); }
-  .btn.kakao { background: #fee500; color: #191919; }
   .btn.ghost { background: var(--surface-2); color: var(--text); }
   .btn.wide { grid-column: 1 / -1; }
   .btn svg { width: 20px; height: 20px; }
@@ -210,7 +209,6 @@
     </div>
 
     <div class="btns">
-      <button class="btn kakao" id="kakaoBtn" type="button" hidden>💬 카카오톡 공유</button>
       <button class="btn primary" id="shareBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>공유하기</button>
       <button class="btn ghost" id="saveBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>이미지 저장</button>
     </div>
@@ -278,13 +276,11 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="bgm" src="assets/bgm.mp3" loop preload="none"></audio>
 
-<script src="config.js?v=20261201c"></script>
-<script src="calibration.js?v=20261201c"></script>
+<script src="config.js?v=20261201d"></script>
+<script src="calibration.js?v=20261201d"></script>
 <script>
 (function () {
   'use strict';
-  // 카카오 공유: developers.kakao.com 에서 앱을 만들고 JavaScript 키를 넣으면 버튼이 나타나요
-  const KAKAO_JS_KEY = '';
   const SITE_URL = 'https://yourfacescore.netlify.app/';
   const BLOG = 'https://redchupa.com/entry/';
 
@@ -580,22 +576,6 @@
     if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(data.text + ' ' + data.url); toast('링크를 복사했어요'); } catch (e) { prompt('아래 링크를 복사하세요', data.url); }
   });
-
-  if (KAKAO_JS_KEY) {
-    const sc = document.createElement('script');
-    sc.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
-    sc.crossOrigin = 'anonymous';
-    sc.onload = () => { try { if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY); $('#kakaoBtn').hidden = false; } catch (e) {} };
-    document.head.appendChild(sc);
-    $('#kakaoBtn').addEventListener('click', () => {
-      if (!last || !window.Kakao) return;
-      Kakao.Share.sendDefault({
-        objectType: 'feed',
-        content: { title: '결혼시장 내 점수: ' + Math.round(last.r.final) + '점 (' + last.r.grade.g + '등급)', description: '같은 성별 중 상위 ' + fmtTop(last.r.top) + ' · 너는 몇 점일까?', imageUrl: SITE_URL + 'assets/og.png', link: { mobileWebUrl: shareUrl(), webUrl: shareUrl() } },
-        buttons: [{ title: '결과 보기', link: { mobileWebUrl: shareUrl(), webUrl: shareUrl() } }, { title: '나도 해보기', link: { mobileWebUrl: SITE_URL, webUrl: SITE_URL } }]
-      });
-    });
-  }
 
   async function makeImage() {
     const r = last.r, W = 1080, H = 1350, c = document.createElement('canvas');
