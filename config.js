@@ -86,16 +86,95 @@
   }
   const incomeMedianAnnual = (sex, band) => INCOME_MEDIAN[band][sex] * 12;
 
-  // ---------- 2. 본인 순자산 (추정) ----------
-  // 가계금융복지조사 39세 이하 가구 평균 순자산 2.2억을 기준으로 나이대별 개인 중앙값을 추정, 로그정규 σ=1.1
-  const SELF_ASSET_MED = { '20-24': 800, '25-29': 2500, '30-34': 6000, '35-39': 11000, '40-44': 17000, '45-49': 23000 };
-  function selfAssetCdf(sex, band, manwon) {
-    if (manwon <= 0) return 0.03;
-    return Math.max(0.03, normCdf(Math.log(manwon / SELF_ASSET_MED[band]) / 1.1));
+  // ---------- 2. 본인 순자산 (가계금융복지조사 2025 공식 분포 + 연령 보정) ----------
+  // 전국 가구 순자산 분위 경계(통계표 12) + 상위 5%·1%(마이크로데이터 집계) + 상위 0.1%(NH투자증권 100세시대연구소)
+  const NW_ALL = [[0.03, 0], [0.10, 1210], [0.20, 5108], [0.30, 10296], [0.40, 16472], [0.50, 23860], [0.60, 33050], [0.70, 46180], [0.80, 69380], [0.90, 110020], [0.95, 162100], [0.99, 348300], [0.999, 971000]];
+  // 나이대별 앵커: 중앙값(통계표 1~10 가구주 연령대별: 29세 이하 5,000 / 30대 1억 5,585 / 40대 2억 8,384를 5세 단위로 보간),
+  // 상위 1%·0.1% 기준선(NH투자증권: 39세 이하 13.1억·33.2억, 40대 32억·63.1억), 순자산 마이너스 비율(전체 약 3%, 청년층 가산)
+  const NW_AGE = {
+    '20-24': { med: 2500, top1: 30000, top01: 80000, neg: 0.06, floor: -5000 },
+    '25-29': { med: 6000, top1: 60000, top01: 160000, neg: 0.05, floor: -8000 },
+    '30-34': { med: 12000, top1: 100000, top01: 250000, neg: 0.04, floor: -10000 },
+    '35-39': { med: 19500, top1: 160000, top01: 400000, neg: 0.035, floor: -12000 },
+    '40-44': { med: 26000, top1: 280000, top01: 560000, neg: 0.03, floor: -15000 },
+    '45-49': { med: 31000, top1: 360000, top01: 700000, neg: 0.03, floor: -15000 }
+  };
+  function qAll(p) { // 전국 분위함수 (p ≥ 0.03)
+    if (p >= 0.999) return 971000 * Math.pow((1 - p) / 0.001, -1 / 1.5);
+    for (let i = 1; i < NW_ALL.length; i++) {
+      const [p1, v1] = NW_ALL[i];
+      if (p <= p1) {
+        const [p0, v0] = NW_ALL[i - 1];
+        const t = (p - p0) / (p1 - p0);
+        return v0 <= 0 ? v0 + t * (v1 - v0) : Math.exp(Math.log(v0) + t * (Math.log(v1) - Math.log(v0)));
+      }
+    }
+    return 971000;
   }
+  const NW_TABLE = {};
+  function nwTable(band) {
+    if (NW_TABLE[band]) return NW_TABLE[band];
+    const a = NW_AGE[band];
+    const kMed = a.med / 23860, kTop1 = a.top1 / 348300, kTop01 = a.top01 / 971000;
+    const k = p => {
+      if (p <= 0.5) return kMed;
+      if (p <= 0.99) return Math.exp(Math.log(kMed) + (p - 0.5) / 0.49 * (Math.log(kTop1) - Math.log(kMed)));
+      if (p <= 0.999) return Math.exp(Math.log(kTop1) + (p - 0.99) / 0.009 * (Math.log(kTop01) - Math.log(kTop1)));
+      return kTop01;
+    };
+    const rows = [[0, a.floor]];
+    const grid = [];
+    for (let i = 1; i <= 200; i++) grid.push(i / 200);
+    [0.995, 0.999, 0.9995, 0.9999].forEach(g => grid.push(g));
+    grid.sort((x, y) => x - y);
+    for (const p of grid) {
+      if (p >= 1) continue;
+      let v;
+      if (p < a.neg) v = a.floor * (a.neg - p) / a.neg;
+      else { const pp = 0.03 + (p - a.neg) * 0.97 / (1 - a.neg); v = qAll(pp) * k(pp); }
+      if (v <= rows[rows.length - 1][1]) v = rows[rows.length - 1][1] + 1;
+      rows.push([p, v]);
+    }
+    return (NW_TABLE[band] = rows);
+  }
+  function netWorthCdf(sex, band, manwon) {
+    const t = nwTable(band);
+    if (manwon <= t[0][1]) return 0.002;
+    const last = t[t.length - 1];
+    if (manwon >= last[1]) return Math.min(0.99995, 1 - (1 - last[0]) * Math.pow(manwon / last[1], -1.5));
+    for (let i = 1; i < t.length; i++) if (manwon <= t[i][1]) {
+      const [p0, v0] = t[i - 1], [p1, v1] = t[i];
+      return p0 + (p1 - p0) * (manwon - v0) / (v1 - v0);
+    }
+    return last[0];
+  }
+  const netWorthMedian = band => NW_AGE[band].med;
+
+  // 자산·부채 합계
+  const ASSET_KEYS = ['cash', 'invest', 'realty', 'pension'];
+  const DEBT_KEYS = ['mortgage', 'credit', 'card', 'student'];
+  const sumOf = (o, keys) => keys.reduce((a, k) => a + (o && o[k] > 0 ? o[k] : 0), 0);
+  const netWorthOf = ans => sumOf(ans.assets, ASSET_KEYS) - sumOf(ans.debts, DEBT_KEYS);
+
+  // 부채 건전성: 연 원리금 추정 ÷ 연소득 (DSR). 금융위원회 스트레스 DSR 산정 방식을 단순화
+  //  담보·전세대출: 잔액의 6%/년 (30년 분할·금리 4%대), 신용대출: 22%/년 (5년 분할 간주), 카드론·현금서비스·2금융권: 45%/년, 학자금: 6%/년
+  const DSR_RATE = { mortgage: 0.06, credit: 0.22, card: 0.45, student: 0.06 };
+  function dsrOf(debts, income) {
+    const annual = DEBT_KEYS.reduce((a, k) => a + (debts && debts[k] > 0 ? debts[k] * DSR_RATE[k] : 0), 0);
+    if (annual <= 0) return 0;
+    return income > 0 ? annual / income : 2;
+  }
+  const DSR_SCORE = [[0, 1], [0.2, 0.95], [0.4, 0.6], [0.7, 0.25], [1, 0.08], [2, 0.02]];
+  function debtScore(debts, income) {
+    let s = interp(DSR_SCORE, dsrOf(debts, income), false);
+    if (debts && debts.card > 0) s *= 0.6;               // 고금리 카드론·2금융권 보유는 상위 2~3%만 해당하는 위험 신호
+    if (debts && income > 0 && debts.credit > income) s *= 0.85; // 연소득을 넘는 신용대출
+    return s;
+  }
+  function dsrLabel(d) { return d <= 0 ? '대출 없음' : d < 0.2 ? '여유' : d < 0.4 ? '건전' : d < 0.7 ? '주의' : '위험'; }
 
   // ---------- 3. 부모 자산 (가구 순자산 분위 경계, 2025 가계금융복지조사) ----------
-  const PARENT_ASSET_PTS = [[0, 0.05], [1210, 0.10], [5108, 0.20], [10296, 0.30], [16472, 0.40], [23860, 0.50], [33050, 0.60], [46180, 0.70], [69380, 0.80], [110200, 0.90], [162100, 0.95], [348300, 0.99]];
+  const PARENT_ASSET_PTS = [[0, 0.05], [1210, 0.10], [5108, 0.20], [10296, 0.30], [16472, 0.40], [23860, 0.50], [33050, 0.60], [46180, 0.70], [69380, 0.80], [110020, 0.90], [162100, 0.95], [348300, 0.99]];
   function parentAssetCdf(manwon) {
     if (manwon <= 0) return 0.05;
     if (manwon < 1210) return 0.05 + 0.05 * manwon / 1210;
@@ -184,7 +263,7 @@
     {
       id: 'income', group: '소득', name: '연소득', type: 'slider', title: '세전 연소득은 얼마인가요?',
       hint: '근로·사업소득 합계. 같은 성별·나이대 직장인과 비교해요',
-      weight: { male: 22, female: 13 }, latent: 'ses',
+      weight: { male: 20, female: 12 }, latent: 'ses',
       slider: { log: [500, 100000], unit: '만원', def: c => roundNice(incomeMedianAnnual(c.sex, c.band)), zeroLabel: '소득 없음' },
       display: v => v <= 0 ? '소득 없음' : '연 ' + won(v),
       live: (c, v) => {
@@ -197,29 +276,8 @@
       }
     },
     {
-      id: 'selfAsset', group: '자산', name: '본인 자산', type: 'slider', title: '본인 순자산은 얼마인가요?',
-      hint: '예금·투자·전세보증금·내 집 − 대출. 부모님 돈은 빼고요',
-      weight: { male: 8, female: 6 }, latent: 'ses',
-      slider: { log: [100, 300000], unit: '만원', def: c => roundNice(SELF_ASSET_MED[c.band]), zeroLabel: '없음 / 빚이 더 많음' },
-      display: v => v <= 0 ? '없음 / 빚이 더 많음' : won(v),
-      live: (c, v) => c.bandLabel + ' 또래 중 <b>' + topText(selfAssetCdf(c.sex, c.band, v)) + '</b> (추정)',
-      value: (c, v) => { const p = selfAssetCdf(c.sex, c.band, v); return { v: p, p, label: v <= 0 ? '없음' : won(v), note: c.bandLabel + ' 또래 중 ' + topText(p) + ' (추정)' }; }
-    },
-    {
-      id: 'education', group: '학력', name: '학력', type: 'choice', title: '최종 학력은요?', hint: '졸업 기준',
-      weight: { male: 9, female: 9 }, latent: 'ses',
-      options: byShare([
-        { label: '고졸 이하', share: 29 },
-        { label: '전문대 졸업', sub: '2·3년제', share: 22 },
-        { label: '4년제 대학 졸업', share: 31 },
-        { label: '수도권 주요대 졸업', sub: '서성한 · 중경외시 · 건동홍 등', share: 11 },
-        { label: '석·박사', sub: '대학원 졸업', share: 4 },
-        { label: '최상위권 대학', sub: 'SKY · 의치한약수 · KAIST · POSTECH', share: 3 }
-      ])
-    },
-    {
       id: 'job', group: '직업', name: '직업', type: 'choice', title: '지금 하는 일은요?', hint: '고용 안정성과 전망 기준',
-      weight: { male: 9, female: 9 }, latent: 'ses',
+      weight: { male: 8, female: 8 }, latent: 'ses',
       options: byShare([
         { label: '무직 · 구직 중', share: 11 },
         { label: '아르바이트 · 계약직', share: 19 },
@@ -231,6 +289,77 @@
       ])
     },
     {
+      id: 'tenure', group: '직업', name: '소득 안정성', type: 'choice', title: '지금 일을 한 지 얼마나 됐나요?', hint: '자영업은 사업 기간, 이직했다면 같은 업계 경력',
+      weight: { male: 2, female: 2 }, latent: 'ses',
+      options: byShare([
+        { label: '일하고 있지 않다', share: 11 },
+        { label: '1년 미만', share: 20 },
+        { label: '1 ~ 3년', share: 26 },
+        { label: '3 ~ 5년', share: 16 },
+        { label: '5 ~ 10년', share: 17 },
+        { label: '10년 이상', share: 10 }
+      ])
+    },
+    {
+      id: 'education', group: '학력', name: '학력', type: 'choice', title: '최종 학력은요?', hint: '졸업 기준',
+      weight: { male: 8, female: 8 }, latent: 'ses',
+      options: byShare([
+        { label: '고졸 이하', share: 29 },
+        { label: '전문대 졸업', sub: '2·3년제', share: 22 },
+        { label: '4년제 대학 졸업', share: 31 },
+        { label: '수도권 주요대 졸업', sub: '서성한 · 중경외시 · 건동홍 등', share: 11 },
+        { label: '석·박사', sub: '대학원 졸업', share: 4 },
+        { label: '최상위권 대학', sub: 'SKY · 의치한약수 · KAIST · POSTECH', share: 3 }
+      ])
+    },
+    {
+      id: 'assets', group: '자산', name: '순자산', type: 'multi', title: '내 자산은 얼마인가요?',
+      hint: '부모님 돈은 빼고 본인 명의만. 대출은 다음 화면에서 따로 빼요',
+      weight: { male: 8, female: 6 }, latent: 'ses',
+      fields: [
+        { key: 'cash', label: '예금 · 적금 · 현금', sub: 'CMA, 청약통장 포함' },
+        { key: 'invest', label: '투자 자산', sub: '주식 · ETF · 펀드 · 코인 (현재 평가액)' },
+        { key: 'realty', label: '집 · 보증금', sub: '내 집 시세, 전세·월세 보증금' },
+        { key: 'pension', label: '연금 · 기타', sub: 'IRP · 연금저축 · 자동차 등 (선택)' }
+      ],
+      live: (c, o) => '총자산 <b>' + won(sumOf(o, ASSET_KEYS)) + '</b>',
+      value: (c, o) => {
+        const nw = netWorthOf(c.answers), p = netWorthCdf(c.sex, c.band, nw);
+        return { v: p, p, label: (nw < 0 ? '−' + won(-nw) : won(nw)), note: c.bandLabel + ' 가구 중 ' + topText(p) + ' (중앙값 ' + won(netWorthMedian(c.band)) + ', 2025 가계금융복지조사)' };
+      }
+    },
+    {
+      id: 'debts', group: '자산', name: '부채 건전성', type: 'multi', title: '대출은 얼마나 있나요?',
+      hint: '없으면 0 그대로 두고 다음으로. 대출로 산 자산은 앞 화면에 넣었으면 OK',
+      weight: { male: 3, female: 3 }, latent: 'life',
+      fields: [
+        { key: 'mortgage', label: '주택담보 · 전세대출', sub: '자산이 받쳐주는 대출' },
+        { key: 'credit', label: '신용대출 · 마이너스통장' },
+        { key: 'card', label: '카드론 · 현금서비스 · 2금융권', sub: '고금리 대출' },
+        { key: 'student', label: '학자금 대출' }
+      ],
+      live: (c, o) => {
+        const nw = sumOf(c.answers.assets, ASSET_KEYS) - sumOf(o, DEBT_KEYS);
+        const d = dsrOf(o, c.answers.income || 0);
+        return '순자산 <b>' + (nw < 0 ? '−' + won(-nw) : won(nw)) + '</b> · ' + c.bandLabel + ' 중 <b>' + topText(netWorthCdf(c.sex, c.band, nw)) + '</b><br>DSR 약 ' + Math.round(d * 100) + '% · ' + dsrLabel(d);
+      },
+      value: (c, o) => {
+        const d = dsrOf(o, c.answers.income || 0), tot = sumOf(o, DEBT_KEYS);
+        return { v: debtScore(o, c.answers.income || 0), label: tot > 0 ? '대출 ' + won(tot) : '대출 없음', note: tot > 0 ? '연소득 대비 원리금(DSR) 약 ' + Math.round(d * 100) + '% · ' + dsrLabel(d) + (o.card > 0 ? ' · 고금리 대출 보유' : '') : '30대 가구의 69%는 대출이 있어요 (2025)' };
+      }
+    },
+    {
+      id: 'housing', group: '자산', name: '주거', type: 'choice', title: '지금 사는 곳은?',
+      weight: { male: 2, female: 2 }, latent: 'ses', kind: 'score',
+      options: [
+        { label: '고시원 · 기숙사 · 기타', s: 0.15, share: 5 },
+        { label: '월세', s: 0.4, share: 28 },
+        { label: '부모님 집', s: 0.45, share: 35 },
+        { label: '전세', s: 0.7, share: 20 },
+        { label: '내 집 (자가)', s: 1, share: 12 }
+      ]
+    },
+    {
       id: 'height', group: '외모', name: '키', type: 'slider', title: '키는요?', hint: '같은 성별·나이대 평균과 비교해요',
       weight: { male: 6, female: 4 }, latent: 'looks',
       slider: { minBySex: { male: 150, female: 140 }, maxBySex: { male: 200, female: 190 }, step: 1, unit: 'cm', def: c => Math.round(HEIGHT[c.sex].mean[c.band]) },
@@ -240,7 +369,7 @@
     },
     {
       id: 'weight', group: '외모', name: '체형(BMI)', type: 'slider', title: '몸무게는요?', hint: '키와 함께 BMI(체질량지수)로 계산해요',
-      weight: { male: 5, female: 7 }, latent: 'looks', needs: 'height',
+      weight: { male: 5, female: 7 }, latent: 'looks',
       slider: { min: 35, max: 150, step: 1, unit: 'kg', def: c => Math.round((c.sex === 'male' ? 23.5 : 21) * Math.pow((c.answers.height || 170) / 100, 2)) },
       display: v => v + 'kg',
       live: (c, v) => { const b = v / Math.pow((c.answers.height || 170) / 100, 2); return 'BMI <b>' + b.toFixed(1) + '</b> · ' + bmiLabel(b); },
@@ -248,7 +377,7 @@
     },
     {
       id: 'face', group: '외모', name: '얼굴', type: 'choice', title: '외모에 대해 주변에서 듣는 말은?', hint: '솔직할수록 정확해요',
-      weight: { male: 9, female: 14 }, latent: 'looks',
+      weight: { male: 9, female: 13 }, latent: 'looks',
       options: byShare([
         { label: '외모 얘기는 거의 안 나온다', share: 22 },
         { label: '평범하다는 말을 듣는다', share: 40 },
@@ -260,7 +389,7 @@
     {
       id: 'parentAsset', group: '집안', name: '부모 자산', type: 'slider', title: '부모님 순자산은 얼마쯤인가요?',
       hint: '집값 포함, 대출 등 부채를 뺀 금액 (모르면 대략)',
-      weight: { male: 7, female: 8 }, latent: 'ses',
+      weight: { male: 6, female: 7 }, latent: 'ses',
       slider: { log: [500, 1000000], unit: '만원', def: () => 23860, zeroLabel: '거의 없음' },
       display: v => v <= 0 ? '거의 없음' : won(v),
       live: (c, v) => '전국 가구 중 <b>' + topText(parentAssetCdf(v)) + '</b> · 중앙값 2억 3,860만원',
@@ -278,7 +407,7 @@
     },
     {
       id: 'personality', group: '성격', name: '성격', type: 'choice', title: '갈등이 생기면 나는?', hint: '연인·친구와의 다툼을 떠올려 보세요',
-      weight: { male: 6, female: 8 }, latent: null,
+      weight: { male: 5, female: 7 }, latent: null,
       options: byShare([
         { label: '감정이 앞서서 자주 크게 싸운다', share: 8 },
         { label: '말을 안 하고 피하는 편이다', share: 22 },
@@ -288,7 +417,7 @@
     },
     {
       id: 'saving', group: '성격', name: '경제 습관', type: 'choice', title: '월급에서 저축·투자 비율은?',
-      weight: { male: 2, female: 2 }, latent: 'ses',
+      weight: { male: 1, female: 1 }, latent: 'ses',
       options: byShare([
         { label: '거의 못 한다 (10% 미만)', share: 25 },
         { label: '10 ~ 30%', share: 35 },
@@ -328,7 +457,8 @@
   const GROUPS = ['소득', '자산', '학력', '직업', '외모', '나이', '집안', '성격', '건강'];
 
   const GRADES = [
-    { g: 'S', top: 1, name: '상위 1% 이내' },
+    { g: 'S+', top: 0.1, name: '상위 0.1% 이내' },
+    { g: 'S', top: 1, name: '상위 0.1~1%' },
     { g: 'A', top: 5, name: '상위 1~5%' },
     { g: 'B', top: 15, name: '상위 5~15%' },
     { g: 'C', top: 35, name: '상위 15~35%' },
@@ -362,7 +492,8 @@
   function evaluate(q, ctx, ans) {
     if (q.type === 'choice') {
       const o = optionsOf(q, ctx.sex)[ans];
-      return { v: o.p, p: o.p, label: o.label, note: topText(o.p) + (['face', 'personality', 'job', 'saving', 'parentCare'].includes(q.id) ? ' (추정)' : '') };
+      if (q.kind === 'score') return { v: o.s, label: o.label, note: q.id === 'housing' ? '청년 가구 자가 비율 12.2% (2024 주거실태조사)' : '' };
+      return { v: o.p, p: o.p, label: o.label, note: topText(o.p) + (['face', 'personality', 'job', 'saving', 'parentCare', 'tenure'].includes(q.id) ? ' (추정)' : '') };
     }
     return q.value(ctx, ans);
   }
@@ -374,9 +505,15 @@
     return Math.max(0, Math.min(100, v));
   }
   function topPercent(final, sex, calib) {
-    const q = calib[sex].quantiles;
+    const q = calib[sex].quantiles, tl = calib[sex].tail;
+    if (tl && final >= tl[0]) { // 상위 1% 안쪽은 0.01% 단위 표 사용
+      if (final >= tl[tl.length - 1]) return 0.01;
+      let j = 0; while (j < tl.length - 1 && tl[j + 1] <= final) j++;
+      const fr = tl[j + 1] > tl[j] ? (final - tl[j]) / (tl[j + 1] - tl[j]) : 0;
+      return Math.max(0.01, 1 - (j + fr) / 100);
+    }
     if (final <= q[0]) return 100;
-    if (final >= q[1000]) return 0.1;
+    if (final >= q[1000]) return 0.01;
     let i = 0; while (i < 1000 && q[i + 1] <= final) i++;
     const frac = q[i + 1] > q[i] ? (final - q[i]) / (q[i + 1] - q[i]) : 0;
     return Math.max(0.1, 100 - (i + frac) / 10);
@@ -384,8 +521,8 @@
   const gradeOf = top => GRADES.find(g => top <= g.top) || GRADES[GRADES.length - 1];
 
   const api = {
-    AGE_BANDS, QUESTIONS, GROUPS, GRADES, NTS_TAIL, INCOME_MEDIAN, HEIGHT, BMI_DIST, SELF_ASSET_MED,
-    normCdf, interp, clamp01, bandOf, bandLabel, incomeCdf, incomeMedianAnnual, selfAssetCdf, parentAssetCdf,
+    AGE_BANDS, QUESTIONS, GROUPS, GRADES, NTS_TAIL, INCOME_MEDIAN, HEIGHT, BMI_DIST, NW_AGE, ASSET_KEYS, DEBT_KEYS,
+    normCdf, interp, clamp01, bandOf, bandLabel, incomeCdf, incomeMedianAnnual, netWorthCdf, netWorthMedian, netWorthOf, sumOf, dsrOf, debtScore, dsrLabel, parentAssetCdf,
     heightCdf, bmiScore, bmiLabel, ageScore, won, logSlider, roundNice, topText,
     optionsOf, sliderRange, ctxOf, evaluate, toFinal, topPercent, gradeOf
   };

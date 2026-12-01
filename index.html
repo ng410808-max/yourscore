@@ -89,6 +89,16 @@
   .direct { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; color: var(--muted); }
   .direct input { width: 120px; height: 40px; border-radius: 10px; border: 2px solid var(--line); background: var(--bg); padding: 0 10px; text-align: right; font-size: 16px; font-variant-numeric: tabular-nums; }
   .direct input:focus { outline: none; border-color: var(--primary); }
+  .mf { display: flex; flex-direction: column; gap: 10px; text-align: left; margin-top: 16px; }
+  .mf-row { display: flex; align-items: center; gap: 10px; }
+  .mf-row .lab { flex: 1; min-width: 0; }
+  .mf-row .lab b { display: block; font-size: 15px; font-weight: 600; }
+  .mf-row .lab small { display: block; font-size: 12px; color: var(--muted); }
+  .mf-row .inp { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+  .mf-row input { width: 104px; height: 44px; border-radius: 10px; border: 2px solid var(--line); background: var(--bg); padding: 0 10px; text-align: right; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .mf-row input:focus { outline: none; border-color: var(--primary); }
+  .mf-help { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .grade.splus { background: linear-gradient(135deg, #f7b500, #ff6b4a); font-size: 24px; }
   .zero-btn { margin-top: 10px; border: 0; background: none; color: var(--muted); text-decoration: underline; font-size: 13px; cursor: pointer; padding: 6px; }
   .next-wrap { margin-top: auto; padding-top: 20px; }
   .opt:focus-visible, .btn:focus-visible, .gender button:focus-visible, .icon-btn:focus-visible, .step-btn:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -170,7 +180,7 @@
         <button type="button" data-sex="male"><span class="emoji" aria-hidden="true">🙋‍♂️</span>남자</button>
         <button type="button" data-sex="female"><span class="emoji" aria-hidden="true">🙋‍♀️</span>여자</button>
       </div>
-      <div class="meta-row"><span>⏱ 약 2분</span><span>📝 15문항</span><span>🔒 입력값 저장 안 함</span></div>
+      <div class="meta-row"><span>⏱ 약 3분</span><span>📝 18문항</span><span>🔒 입력값 저장 안 함</span></div>
     </div>
   </section>
 
@@ -249,9 +259,10 @@
         <ul>
           <li>항목마다 내 답이 비교 집단(소득·키·자산은 같은 성별·나이대)에서 <b>상위 몇 %</b>인지 구하고, 그 백분위에 가중치를 곱해 더해요.</li>
           <li>백분위를 그대로 쓰기 때문에 상위 1%와 상위 10%의 점수 차이는 크지 않아요. 극소수 고소득·고자산이 점수를 좌우하지 않게 했어요.</li>
-          <li>가상 인구 30만 명 시뮬레이션으로 <b>딱 중간인 사람이 50점</b>이 되도록 맞췄어요. 등급은 동성 중 상위 1%(S)·5%(A)·15%(B)·35%(C)·65%(D)·90%(E) 기준이에요.</li>
+          <li>가상 인구 30만 명 시뮬레이션(소득과 자산의 상관은 가계금융복지조사 분위표로 추정한 0.56 반영)으로 <b>딱 중간인 사람이 50점</b>이 되도록 맞췄어요. 등급은 동성 중 상위 0.1%(S+)·1%(S)·5%(A)·15%(B)·35%(C)·65%(D)·90%(E) 기준이에요.</li>
           <li>소득은 월 85만원 미만 단시간 일자리를 뺀 직장인과 비교해요. 나이는 평균 초혼연령, BMI는 대한비만학회 정상 범위를 기준으로 해요.</li>
-          <li>본인 자산·학력·직업·외모·성격 분포는 공식 통계가 부족해 추정치예요.</li>
+          <li>본인 자산은 예금·투자·집·연금을 더하고 대출을 빼서 순자산으로 비교하고, 대출은 연소득 대비 원리금 상환 비율(DSR)로 따로 평가해요. 주택담보·전세대출처럼 자산이 받쳐주는 대출보다 카드론·2금융권 같은 고금리 대출을 더 낮게 봐요.</li>
+          <li>학력·직업·주거·외모·성격 분포는 공식 통계가 부족해 추정치예요.</li>
         </ul>
       </details>
       <details style="margin-top:8px">
@@ -259,7 +270,8 @@
         <ul>
           <li>소득: 국세청 「근로소득 백분위(천분위) 자료」 2024년 귀속 / 국가데이터처 「2024년 임금근로일자리 소득」 연령별 소득구간 분포·성연령별 중위소득</li>
           <li>부모 자산: 2025 가계금융복지조사 순자산 분위 경계값</li>
-          <li>본인 자산: 2025 가계금융복지조사 39세 이하 가구 평균 순자산 기반 추정</li>
+          <li>본인 자산·대출: 2025 가계금융복지조사 통계표(가구주 연령대별 순자산 평균·중앙값, 순자산 분위 경계값, 부채 보유율) + 상위 1%·0.1% 기준선(NH투자증권 100세시대연구소)</li>
+          <li>주거: 2024 주거실태조사 (청년 가구 자가 12.2%)</li>
           <li>나이: 2025 혼인·이혼 통계 평균 초혼연령</li>
           <li>키: 제8차 한국인 인체치수조사, 국민건강영양조사</li>
           <li>BMI·흡연·음주: 2024 국민건강영양조사 (비만율 남 48.8%·여 26.2%, 흡연율 남 28.5%·여 4.2%)</li>
@@ -276,8 +288,8 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="bgm" src="assets/bgm.mp3" loop preload="none"></audio>
 
-<script src="config.js?v=20261201d"></script>
-<script src="calibration.js?v=20261201d"></script>
+<script src="config.js?v=20261201e"></script>
+<script src="calibration.js?v=20261201e"></script>
 <script>
 (function () {
   'use strict';
@@ -317,7 +329,7 @@
     $('#stepCount').textContent = (state.step + 1) + '/' + QS.length;
     $('#progressFill').style.width = (state.step / QS.length * 100) + '%';
     const body = $('#qBody'); body.innerHTML = '';
-    if (q.type === 'choice') renderChoice(q, body); else renderSlider(q, body);
+    if (q.type === 'choice') renderChoice(q, body); else if (q.type === 'multi') renderMulti(q, body); else renderSlider(q, body);
   }
 
   let locking = false;
@@ -394,6 +406,30 @@
     set(val);
     $('#nextWrap').hidden = false;
   }
+  function renderMulti(q, body) {
+    const o = Object.assign({}, state.answers[q.id] || {});
+    q.fields.forEach(f => { if (!(o[f.key] >= 0)) o[f.key] = 0; });
+    state.answers[q.id] = o;
+    const wrap = document.createElement('div');
+    wrap.className = 'sl';
+    wrap.innerHTML = '<div class="sl-live" style="font-size:16px;margin:0"></div><div class="mf"></div><div class="mf-help">단위: 만원 · 1억 = 10000 · 모르면 대략 · 없으면 0</div>';
+    const live = wrap.querySelector('.sl-live'), box = wrap.querySelector('.mf');
+    const paint = () => { live.innerHTML = q.live(ctx(), o); };
+    q.fields.forEach(f => {
+      const row = document.createElement('label');
+      row.className = 'mf-row';
+      row.innerHTML = '<span class="lab"><b></b>' + (f.sub ? '<small></small>' : '') + '</span><span class="inp"><input type="number" inputmode="numeric" min="0" step="100" placeholder="0">만원</span>';
+      row.querySelector('b').textContent = f.label;
+      if (f.sub) row.querySelector('small').textContent = f.sub;
+      const inp = row.querySelector('input');
+      if (o[f.key] > 0) inp.value = o[f.key];
+      inp.addEventListener('input', () => { const v = Math.max(0, Math.round(+inp.value || 0)); o[f.key] = Math.min(v, 10000000); paint(); });
+      box.appendChild(row);
+    });
+    body.appendChild(wrap);
+    paint();
+    $('#nextWrap').hidden = false;
+  }
   $('#nextBtn').addEventListener('click', next);
 
   function next() {
@@ -461,7 +497,9 @@
     }
     if (a.saving < 3) tryTip('저축 비율 한 단계 올리기', '월급의 ' + ['10~30%', '30~50%', '50% 이상'][a.saving], { saving: a.saving + 1 }, L.deposit);
     const save = a.income > 0 ? Math.round(a.income * 0.3 / 100) * 100 : 1200;
-    tryTip('1년 동안 ' + Y.won(save) + ' 모으기', '연소득의 30% 저축 기준', { selfAsset: (a.selfAsset || 0) + save }, a.age < 35 ? L.youth : L.stock);
+    tryTip('1년 동안 ' + Y.won(save) + ' 모으기', '연소득의 30% 저축 기준', { assets: Object.assign({}, a.assets, { cash: (a.assets.cash || 0) + save }) }, a.age < 35 ? L.youth : L.stock);
+    if (a.debts.card > 0) tryTip('카드론·2금융권 대출 먼저 갚기', '고금리 대출은 금리가 높고 신용점수에도 불리해요', { debts: Object.assign({}, a.debts, { card: 0 }), assets: Object.assign({}, a.assets, { cash: Math.max(0, (a.assets.cash || 0) - a.debts.card) }) }, L.frugal);
+    if (Y.dsrOf(a.debts, a.income) > 0.4 && a.debts.credit > 0) tryTip('신용대출 줄여 DSR 40% 아래로', '대출 규제 기준선이 DSR 40%예요', { debts: Object.assign({}, a.debts, { credit: Math.round(a.debts.credit / 2) }) }, L.frugal);
     if (a.income > 0) tryTip('연소득 1,000만원 늘리기', '이직·부업·자격증으로', { income: a.income + 1000 }, L.sideJob);
     list.sort((x, y) => y.d - x.d);
     return list.slice(0, 4);
@@ -469,7 +507,7 @@
 
   // ---------- 결과 ----------
   let last = null;
-  function encode(sex, answers) { return 'r=' + (sex === 'male' ? 'm' : 'f') + '-' + QS.map(q => answers[q.id]).join('.'); }
+  function encode(sex, answers) { return 'r=' + (sex === 'male' ? 'm' : 'f') + '-' + QS.map(q => q.type === 'multi' ? q.fields.map(f => answers[q.id][f.key] || 0).join('~') : answers[q.id]).join('.'); }
   function finish() {
     const hash = encode(state.sex, state.answers);
     history.replaceState(null, '', '#' + hash);
@@ -483,8 +521,9 @@
     $('#sharedBanner').hidden = !shared;
     $('#resSex').textContent = r.c.who + ' · 만 ' + answers.age + '세 결혼시장 점수';
     $('#gradeBadge').textContent = r.grade.g;
+    $('#gradeBadge').classList.toggle('splus', r.grade.g === 'S+');
     $('#gradeName').textContent = r.grade.g + '등급 · ' + r.grade.name;
-    $('#gradeDesc').textContent = ({ S: '결정사 VIP 라운지 직행', A: '어딜 가도 인기 많은 편', B: '충분히 매력적인 조건', C: '평균보다 한 뼘 위', D: '딱 대한민국 보통', E: '조금만 더 힘내요', F: '숫자는 숫자일 뿐!' })[r.grade.g];
+    $('#gradeDesc').textContent = ({ 'S+': '전국 0.1%, 말이 필요 없음', S: '결정사 VIP 라운지 직행', A: '어딜 가도 인기 많은 편', B: '충분히 매력적인 조건', C: '평균보다 한 뼘 위', D: '딱 대한민국 보통', E: '조금만 더 힘내요', F: '숫자는 숫자일 뿐!' })[r.grade.g];
     $('#topPct').innerHTML = '같은 성별 중 <b>상위 ' + fmtTop(r.top) + '</b>';
     countUp($('#scoreNum'), Math.round(r.final));
     drawRadar(r.groups);
@@ -620,14 +659,21 @@
 
   // ---------- 공유 링크 복원 ----------
   function fromHash() {
-    const m = location.hash.match(/^#r=([mf])-([\d.]+)$/);
+    const m = location.hash.match(/^#r=([mf])-([\d.~]+)$/);
     if (!m) return;
     const sex = m[1] === 'm' ? 'male' : 'female';
-    const vals = m[2].split('.').map(Number);
+    const vals = m[2].split('.');
     if (vals.length !== QS.length) return;
     const answers = {};
     for (let i = 0; i < QS.length; i++) {
-      const q = QS[i], v = vals[i];
+      const q = QS[i];
+      if (q.type === 'multi') {
+        const parts = vals[i].split('~').map(Number);
+        if (parts.length !== q.fields.length || parts.some(x => !Number.isFinite(x) || x < 0 || x > 10000000)) return;
+        answers[q.id] = {}; q.fields.forEach((f, j) => { answers[q.id][f.key] = Math.round(parts[j]); });
+        continue;
+      }
+      const v = Number(vals[i]);
       if (!Number.isFinite(v) || v < 0) return;
       if (q.type === 'choice') { if (!Number.isInteger(v) || v >= Y.optionsOf(q, sex).length) return; }
       else { const rg = Y.sliderRange(q, sex); if (v < rg.min || v > rg.max * 5 || v > 10000000) return; }
