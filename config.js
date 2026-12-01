@@ -151,24 +151,25 @@
   const netWorthMedian = band => NW_AGE[band].med;
 
   // 자산·부채 합계
-  const DEBT_KEYS = ['mortgage', 'credit', 'card', 'student'];
-  const sumOf = (o, keys) => keys.reduce((a, k) => a + (o && o[k] > 0 ? o[k] : 0), 0);
+  // 대출은 {total: 총액(만원), high: 카드론·현금서비스·2금융권 보유 여부}
+  const debtTotal = d => (d && d.total > 0 ? d.total : 0);
   const assetTotal = ans => (ans.assets > 0 ? ans.assets : 0);
-  const netWorthOf = ans => assetTotal(ans) - sumOf(ans.debts, DEBT_KEYS);
+  const netWorthOf = ans => assetTotal(ans) - debtTotal(ans.debts);
 
-  // 부채 건전성: 연 원리금 추정 ÷ 연소득 (DSR). 금융위원회 스트레스 DSR 산정 방식을 단순화
-  //  담보·전세대출: 잔액의 6%/년 (30년 분할·금리 4%대), 신용대출: 22%/년 (5년 분할 간주), 카드론·현금서비스·2금융권: 45%/년, 학자금: 6%/년
-  const DSR_RATE = { mortgage: 0.06, credit: 0.22, card: 0.45, student: 0.06 };
+  // 부채 건전성: 연 원리금 추정 ÷ 연소득 (DSR). 금융위원회 DSR 산정 방식을 단순화
+  //  대출 종류별 연 원리금 비율(담보·전세 6%, 신용 22%, 카드론 45%)을 30대 가구의 대출 구성
+  //  (담보대출 보유 50%·신용대출 26%, 2025 가계금융복지조사)으로 가중평균 → 총액의 8.4%/년.
+  //  고금리 대출이 있으면 총액의 13%/년으로 계산
+  const DSR_RATE = { base: 0.084, high: 0.13 };
   function dsrOf(debts, income) {
-    const annual = DEBT_KEYS.reduce((a, k) => a + (debts && debts[k] > 0 ? debts[k] * DSR_RATE[k] : 0), 0);
+    const annual = debtTotal(debts) * (debts && debts.high ? DSR_RATE.high : DSR_RATE.base);
     if (annual <= 0) return 0;
     return income > 0 ? annual / income : 2;
   }
   const DSR_SCORE = [[0, 1], [0.2, 0.95], [0.4, 0.6], [0.7, 0.25], [1, 0.08], [2, 0.02]];
   function debtScore(debts, income) {
     let s = interp(DSR_SCORE, dsrOf(debts, income), false);
-    if (debts && debts.card > 0) s *= 0.6;               // 고금리 카드론·2금융권 보유는 상위 2~3%만 해당하는 위험 신호
-    if (debts && income > 0 && debts.credit > income) s *= 0.85; // 연소득을 넘는 신용대출
+    if (debts && debts.high && debtTotal(debts) > 0) s *= 0.6; // 카드론·2금융권 보유는 가구의 2~4%만 해당하는 위험 신호
     return s;
   }
   function dsrLabel(d) { return d <= 0 ? '대출 없음' : d < 0.2 ? '여유' : d < 0.4 ? '건전' : d < 0.7 ? '주의' : '위험'; }
@@ -325,23 +326,19 @@
       }
     },
     {
-      id: 'debts', group: '자산', name: '부채 건전성', type: 'multi', title: '대출은 얼마나 있나요?',
-      hint: '없으면 0 그대로 두고 다음으로. 대출로 산 자산은 앞 화면에 넣었으면 OK',
+      id: 'debts', group: '자산', name: '부채 건전성', type: 'slider', title: '대출은 모두 얼마인가요?',
+      hint: '주택담보·전세·신용·학자금 등을 합친 금액. 없으면 "대출 없음"',
       weight: { male: 3, female: 3 }, latent: 'life',
-      fields: [
-        { key: 'mortgage', label: '주택담보 · 전세대출', sub: '자산이 받쳐주는 대출' },
-        { key: 'credit', label: '신용대출 · 마이너스통장' },
-        { key: 'card', label: '카드론 · 현금서비스 · 2금융권', sub: '고금리 대출' },
-        { key: 'student', label: '학자금 대출' }
-      ],
-      live: (c, o) => {
-        const nw = assetTotal(c.answers) - sumOf(o, DEBT_KEYS);
+      slider: { log: [100, 500000], unit: '만원', def: () => 0, zeroLabel: '대출 없음', flag: { key: 'high', label: '카드론 · 현금서비스 · 2금융권 대출이 있어요' } },
+      display: v => v <= 0 ? '대출 없음' : '총 ' + won(v),
+      live: (c, v, o) => {
+        const nw = assetTotal(c.answers) - debtTotal(o);
         const d = dsrOf(o, c.answers.income || 0);
         return '순자산 <b>' + (nw < 0 ? '−' + won(-nw) : won(nw)) + '</b> · ' + c.bandLabel + ' 중 <b>' + topText(netWorthCdf(c.sex, c.band, nw)) + '</b><br>DSR 약 ' + Math.round(d * 100) + '% · ' + dsrLabel(d);
       },
       value: (c, o) => {
-        const d = dsrOf(o, c.answers.income || 0), tot = sumOf(o, DEBT_KEYS);
-        return { v: debtScore(o, c.answers.income || 0), label: tot > 0 ? '대출 ' + won(tot) : '대출 없음', note: tot > 0 ? '연소득 대비 원리금(DSR) 약 ' + Math.round(d * 100) + '% · ' + dsrLabel(d) + (o.card > 0 ? ' · 고금리 대출 보유' : '') : '30대 가구의 69%는 대출이 있어요 (2025)' };
+        const d = dsrOf(o, c.answers.income || 0), tot = debtTotal(o);
+        return { v: debtScore(o, c.answers.income || 0), label: tot > 0 ? '대출 ' + won(tot) : '대출 없음', note: tot > 0 ? '연소득 대비 원리금(DSR) 약 ' + Math.round(d * 100) + '% · ' + dsrLabel(d) + (o.high ? ' · 고금리 대출 보유' : '') : '30대 가구의 69%는 대출이 있어요 (2025)' };
       }
     },
     {
@@ -517,8 +514,8 @@
   const gradeOf = top => GRADES.find(g => top <= g.top) || GRADES[GRADES.length - 1];
 
   const api = {
-    AGE_BANDS, QUESTIONS, GROUPS, GRADES, NTS_TAIL, INCOME_MEDIAN, HEIGHT, BMI_DIST, NW_AGE, DEBT_KEYS,
-    normCdf, interp, clamp01, bandOf, bandLabel, incomeCdf, incomeMedianAnnual, netWorthCdf, netWorthMedian, netWorthOf, assetTotal, sumOf, dsrOf, debtScore, dsrLabel, parentAssetCdf,
+    AGE_BANDS, QUESTIONS, GROUPS, GRADES, NTS_TAIL, INCOME_MEDIAN, HEIGHT, BMI_DIST, NW_AGE,
+    normCdf, interp, clamp01, bandOf, bandLabel, incomeCdf, incomeMedianAnnual, netWorthCdf, netWorthMedian, netWorthOf, assetTotal, debtTotal, dsrOf, debtScore, dsrLabel, parentAssetCdf,
     heightCdf, bmiScore, bmiLabel, ageScore, won, logSlider, roundNice, topText,
     optionsOf, sliderRange, ctxOf, evaluate, toFinal, topPercent, gradeOf
   };

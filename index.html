@@ -89,6 +89,8 @@
   .direct { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; color: var(--muted); }
   .direct input { width: 120px; height: 40px; border-radius: 10px; border: 2px solid var(--line); background: var(--bg); padding: 0 10px; text-align: right; font-size: 16px; font-variant-numeric: tabular-nums; }
   .direct input:focus { outline: none; border-color: var(--primary); }
+  .flag { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 12px; border-radius: 12px; background: var(--surface-2); font-size: 14px; cursor: pointer; }
+  .flag input { width: 20px; height: 20px; accent-color: var(--primary); }
   .mf { display: flex; flex-direction: column; gap: 10px; text-align: left; margin-top: 16px; }
   .mf-row { display: flex; align-items: center; gap: 10px; }
   .mf-row .lab { flex: 1; min-width: 0; }
@@ -261,7 +263,7 @@
           <li>백분위를 그대로 쓰기 때문에 상위 1%와 상위 10%의 점수 차이는 크지 않아요. 극소수 고소득·고자산이 점수를 좌우하지 않게 했어요.</li>
           <li>가상 인구 30만 명 시뮬레이션(소득과 자산의 상관은 가계금융복지조사 분위표로 추정한 0.56 반영)으로 <b>딱 중간인 사람이 50점</b>이 되도록 맞췄어요. 등급은 동성 중 상위 0.1%(S+)·1%(S)·5%(A)·15%(B)·35%(C)·65%(D)·90%(E) 기준이에요.</li>
           <li>소득은 월 85만원 미만 단시간 일자리를 뺀 직장인과 비교해요. 나이는 평균 초혼연령, BMI는 대한비만학회 정상 범위를 기준으로 해요.</li>
-          <li>본인 자산은 부동산·예금·주식·코인 등을 합친 금액에서 대출을 빼서 순자산으로 비교하고, 대출은 연소득 대비 원리금 상환 비율(DSR)로 따로 평가해요. 주택담보·전세대출처럼 자산이 받쳐주는 대출보다 카드론·2금융권 같은 고금리 대출을 더 낮게 봐요.</li>
+          <li>본인 자산은 부동산·예금·주식·코인 등을 합친 금액에서 대출 총액을 빼서 순자산으로 비교하고, 대출은 연소득 대비 원리금 상환 비율(DSR)로 따로 평가해요. 원리금은 30대 가구의 평균 대출 구성(담보·전세·신용)으로 추정하고, 카드론·2금융권 같은 고금리 대출이 있으면 더 낮게 봐요.</li>
           <li>학력·직업·주거·외모·성격 분포는 공식 통계가 부족해 추정치예요.</li>
         </ul>
       </details>
@@ -288,8 +290,8 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="bgm" src="assets/bgm.mp3" loop preload="none"></audio>
 
-<script src="config.js?v=20261201f"></script>
-<script src="calibration.js?v=20261201f"></script>
+<script src="config.js?v=20261201g"></script>
+<script src="calibration.js?v=20261201g"></script>
 <script>
 (function () {
   'use strict';
@@ -370,7 +372,8 @@
     const isLog = !!s.log;
     const range = Y.sliderRange(q, state.sex);
     const ls = isLog ? Y.logSlider(s.log[0], s.log[1]) : null;
-    let val = state.answers[q.id] != null ? state.answers[q.id] : s.def(c);
+    const flagObj = s.flag ? Object.assign({ total: s.def(c), high: false }, state.answers[q.id] || {}) : null;
+    let val = flagObj ? flagObj.total : (state.answers[q.id] != null ? state.answers[q.id] : s.def(c));
     const wrap = document.createElement('div');
     wrap.className = 'sl';
     wrap.innerHTML =
@@ -378,8 +381,15 @@
       '<div class="sl-row"><button class="step-btn" type="button" aria-label="줄이기">−</button>' +
       '<input type="range" aria-label="' + q.name + '"><button class="step-btn" type="button" aria-label="늘리기">+</button></div>' +
       '<label class="direct">직접 입력 <input type="number" inputmode="numeric"> ' + s.unit + '</label>' +
-      (s.zeroLabel ? '<button class="zero-btn" type="button">' + s.zeroLabel + '</button>' : '');
+      (s.zeroLabel ? '<button class="zero-btn" type="button">' + s.zeroLabel + '</button>' : '') +
+      (s.flag ? '<label class="flag"><input type="checkbox"> <span></span></label>' : '');
     body.appendChild(wrap);
+    if (s.flag) {
+      const cb = wrap.querySelector('.flag input');
+      wrap.querySelector('.flag span').textContent = s.flag.label;
+      cb.checked = !!flagObj.high;
+      cb.addEventListener('change', () => { flagObj.high = cb.checked; set(val); });
+    }
     const vEl = wrap.querySelector('.sl-value'), liveEl = wrap.querySelector('.sl-live');
     const rng = wrap.querySelector('input[type=range]'), num = wrap.querySelector('input[type=number]');
     const [minus, plus] = wrap.querySelectorAll('.step-btn');
@@ -389,9 +399,10 @@
 
     function set(v, from) {
       v = Math.round(Math.max(lo, Math.min(hi, v)));
-      val = v; state.answers[q.id] = v;
+      val = v;
+      if (flagObj) { flagObj.total = v; state.answers[q.id] = flagObj; } else state.answers[q.id] = v;
       vEl.textContent = q.display(v);
-      liveEl.innerHTML = q.live ? q.live(ctx(), v) : '';
+      liveEl.innerHTML = q.live ? q.live(ctx(), v, flagObj) : '';
       if (from !== 'range') rng.value = isLog ? ls.toPos(v) : v;
       const pct = (rng.value - rng.min) / (rng.max - rng.min) * 100;
       rng.style.setProperty('--fill', pct + '%');
@@ -498,8 +509,9 @@
     if (a.saving < 3) tryTip('저축 비율 한 단계 올리기', '월급의 ' + ['10~30%', '30~50%', '50% 이상'][a.saving], { saving: a.saving + 1 }, L.deposit);
     const save = a.income > 0 ? Math.round(a.income * 0.3 / 100) * 100 : 1200;
     tryTip('1년 동안 ' + Y.won(save) + ' 모으기', '연소득의 30% 저축 기준', { assets: (a.assets || 0) + save }, a.age < 35 ? L.youth : L.stock);
-    if (a.debts.card > 0) tryTip('카드론·2금융권 대출 먼저 갚기', '고금리 대출은 금리가 높고 신용점수에도 불리해요', { debts: Object.assign({}, a.debts, { card: 0 }), assets: Math.max(0, (a.assets || 0) - a.debts.card) }, L.frugal);
-    if (Y.dsrOf(a.debts, a.income) > 0.4 && a.debts.credit > 0) tryTip('신용대출 줄여 DSR 40% 아래로', '대출 규제 기준선이 DSR 40%예요', { debts: Object.assign({}, a.debts, { credit: Math.round(a.debts.credit / 2) }) }, L.frugal);
+    if (a.debts.high && a.debts.total > 0) tryTip('카드론·2금융권 대출 먼저 갚기', '고금리 대출은 금리가 높고 신용점수에도 불리해요', { debts: { total: a.debts.total, high: false } }, L.frugal);
+    const dsr = Y.dsrOf(a.debts, a.income);
+    if (dsr > 0.4) { const t = Math.floor(a.debts.total * 0.4 / dsr / 100) * 100; tryTip('대출 ' + Y.won(a.debts.total - t) + ' 줄여 DSR 40% 아래로', '대출 규제 기준선이 DSR 40%예요', { debts: { total: t, high: a.debts.high } }, L.frugal); }
     if (a.income > 0) tryTip('연소득 1,000만원 늘리기', '이직·부업·자격증으로', { income: a.income + 1000 }, L.sideJob);
     list.sort((x, y) => y.d - x.d);
     return list.slice(0, 4);
@@ -507,7 +519,7 @@
 
   // ---------- 결과 ----------
   let last = null;
-  function encode(sex, answers) { return 'r=' + (sex === 'male' ? 'm' : 'f') + '-' + QS.map(q => q.type === 'multi' ? q.fields.map(f => answers[q.id][f.key] || 0).join('~') : answers[q.id]).join('.'); }
+  function encode(sex, answers) { return 'r=' + (sex === 'male' ? 'm' : 'f') + '-' + QS.map(q => q.type === 'multi' ? q.fields.map(f => answers[q.id][f.key] || 0).join('~') : (q.slider && q.slider.flag ? (answers[q.id].total || 0) + '~' + (answers[q.id].high ? 1 : 0) : answers[q.id])).join('.'); }
   function finish() {
     const hash = encode(state.sex, state.answers);
     history.replaceState(null, '', '#' + hash);
@@ -671,6 +683,15 @@
         const parts = vals[i].split('~').map(Number);
         if (parts.length !== q.fields.length || parts.some(x => !Number.isFinite(x) || x < 0 || x > 10000000)) return;
         answers[q.id] = {}; q.fields.forEach((f, j) => { answers[q.id][f.key] = Math.round(parts[j]); });
+        continue;
+      }
+      if (q.slider && q.slider.flag) { // 대출: 총액~고금리여부 (예전 4칸 링크는 합계로 변환, 3번째 칸이 카드론)
+        const ps = vals[i].split('~').map(Number);
+        if (ps.some(x => !Number.isFinite(x) || x < 0 || x > 10000000)) return;
+        if (ps.length === 2) answers[q.id] = { total: Math.round(ps[0]), high: ps[1] > 0 };
+        else if (ps.length === 4) answers[q.id] = { total: Math.round(ps[0] + ps[1] + ps[2] + ps[3]), high: ps[2] > 0 };
+        else if (ps.length === 1) answers[q.id] = { total: Math.round(ps[0]), high: false };
+        else return;
         continue;
       }
       // 예전 링크(자산 4칸 입력)는 합계로 변환
