@@ -264,7 +264,7 @@
         <summary>점수는 어떻게 계산되나요?</summary>
         <ul>
           <li>항목마다 내 답이 비교 집단(소득·키·자산은 같은 성별·나이대)에서 <b>상위 몇 %</b>인지 구하고, 그 백분위에 가중치를 곱해 더해요.</li>
-          <li>백분위를 그대로 쓰기 때문에 상위 1%와 상위 10%의 점수 차이는 크지 않아요. 극소수 고소득·고자산이 점수를 좌우하지 않게 했어요.</li>
+          <li>소득·자산은 백분위를 표준점수(z)로 바꿔 점수를 매겨요. 실제 분포처럼 상위로 갈수록 차이가 벌어지지만, 상위 0.1%에서 상한이 걸려 극소수가 점수를 독차지하지는 않아요.</li>
           <li>가상 인구 30만 명 시뮬레이션(소득과 자산의 상관은 가계금융복지조사 분위표로 추정한 0.56 반영)으로 <b>딱 중간인 사람이 50점</b>이 되도록 맞췄어요. 등급은 동성 중 상위 0.1%(S+)·1%(S)·5%(A)·15%(B)·35%(C)·65%(D)·90%(E) 기준이에요.</li>
           <li>소득은 월 85만원 미만 단시간 일자리를 뺀 직장인과 비교해요. 나이는 평균 초혼연령, BMI는 대한비만학회 정상 범위를 기준으로 해요.</li>
           <li>본인 자산은 부동산·예금·주식·코인 등을 합친 금액에서 대출 총액을 빼서 순자산으로 비교하고, 대출은 연소득 대비 원리금 상환 비율(DSR)로 따로 평가해요. 원리금은 30대 가구의 평균 대출 구성(담보·전세·신용)으로 추정하고, 카드론·2금융권 같은 고금리 대출이 있으면 더 낮게 봐요.</li>
@@ -294,8 +294,8 @@
 <div class="toast" id="toast" role="status"></div>
 <audio id="bgm" src="assets/bgm.mp3" loop preload="none"></audio>
 
-<script src="config.js?v=20261201h"></script>
-<script src="calibration.js?v=20261201h"></script>
+<script src="config.js?v=20261201j"></script>
+<script src="calibration.js?v=20261201j"></script>
 <script>
 (function () {
   'use strict';
@@ -542,7 +542,7 @@
 
   // ---------- 결과 ----------
   let last = null;
-  function encode(sex, answers) { return 'r2=' + (sex === 'male' ? 'm' : 'f') + '-' + QS.map(q => q.type === 'multi' ? q.fields.map(f => answers[q.id][f.key] || 0).join('~') : (q.slider && q.slider.flag ? (answers[q.id].total || 0) + '~' + (answers[q.id].high ? 1 : 0) : answers[q.id])).join('.'); }
+  function encode(sex, answers) { return 'r3=' + (sex === 'male' ? 'm' : 'f') + '-' + QS.map(q => q.type === 'multi' ? q.fields.map(f => answers[q.id][f.key] || 0).join('~') : (q.slider && q.slider.flag ? (answers[q.id].total || 0) + '~' + (answers[q.id].high ? 1 : 0) : answers[q.id])).join('.'); }
   function finish() {
     const hash = encode(state.sex, state.answers);
     history.replaceState(null, '', '#' + hash);
@@ -694,11 +694,13 @@
 
   // ---------- 공유 링크 복원 ----------
   function fromHash() {
-    const m = location.hash.match(/^#r(2?)=([mf])-([\d.~]+)$/);
+    const m = location.hash.match(/^#r([23]?)=([mf])-([\d.~]+)$/);
     if (!m) return;
     const sex = m[2] === 'm' ? 'male' : 'female';
-    const legacy = m[1] !== '2'; // 직업 선택지가 7개이던 시절 링크
+    const legacy = m[1] === ''; // 직업 선택지가 7개이던 시절 링크
+    const oldOrder = m[1] !== '3'; // 자산이 대출보다 먼저 나오던 시절 링크
     const vals = m[3].split('.');
+    if (oldOrder) { const ai = QS.findIndex(q => q.id === 'assets'), di = QS.findIndex(q => q.id === 'debts'); [vals[ai], vals[di]] = [vals[di], vals[ai]]; }
     if (legacy) { const ji = QS.findIndex(q => q.id === 'job'); const map = [35, 30, 15, 21, 11, 6, 1]; if (vals[ji] in map) vals[ji] = String(map[+vals[ji]]); }
     if (vals.length !== QS.length) return;
     const answers = {};

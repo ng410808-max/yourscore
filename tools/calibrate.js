@@ -44,7 +44,7 @@ function bounds(sex) {
     else if (q.id === 'debts') { lo = 0.012; hi = 1; }
     else if (q.id === 'age') { lo = Math.min(Y.ageScore(sex, 20), Y.ageScore(sex, 49)); hi = 1; }
     else if (q.id === 'weight') { lo = 0.02; hi = 1; }
-    else { lo = MIN_P[q.id] || 0; hi = 1; }
+    else { lo = MIN_P[q.id] || 0; hi = 1; if (q.zmap) lo = Y.zmap(lo); }
     min += w * lo; max += w * hi;
   }
   return { min, max };
@@ -77,7 +77,7 @@ function simulate(sex) {
           if (q.kind === 'score') { const so = os.slice().sort((x, y) => x.s - y.s); const tot = so.reduce((a, o) => a + o.share, 0); let c = 0, pick = so.at(-1); for (const o of so) { c += o.share / tot; if (u < c) { pick = o; break; } } v = pick.s; }
           else { const o = os.find(o => u < o.hi) || os.at(-1); v = o.p; }
         }
-        else v = Math.max(MIN_P[q.id] || 0, u);
+        else { v = Math.max(MIN_P[q.id] || 0, u); if (q.zmap) v = Y.zmap(v); }
       }
       raw += w * v;
     }
