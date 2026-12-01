@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>결혼시장 내 점수는? | 2025 국가통계 기반 점수 계산기</title>
-<meta name="description" content="소득·학력·자산·키 등을 2025년 국가통계와 비교해 결혼시장에서 내 위치를 점수와 상위 %로 알려드려요. 1분이면 끝!">
+<title>결혼시장 내 점수는? | 국세청·국가통계 기반 점수 계산기</title>
+<meta name="description" content="소득·자산·학력·키·BMI를 국세청 전수자료와 2025 국가통계로 비교해, 결혼시장에서 내 위치를 점수와 상위 %로 알려드려요. 2분이면 끝!">
 <meta name="theme-color" content="#ff6b4a">
 <meta property="og:type" content="website">
 <meta property="og:title" content="결혼시장 내 점수는 몇 점일까?">
-<meta property="og:description" content="2025 국가통계로 계산한 나의 결혼시장 점수와 상위 %. 1분 테스트">
+<meta property="og:description" content="국세청 전수자료·2025 국가통계로 계산한 나의 결혼시장 점수와 상위 %. 2분 테스트">
 <meta property="og:image" content="https://yourfacescore.netlify.app/assets/og.png">
 <meta property="og:url" content="https://yourfacescore.netlify.app/">
 <meta name="twitter:card" content="summary_large_image">
@@ -17,65 +17,27 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root {
-    --bg: #fff8f4;
-    --surface: #ffffff;
-    --surface-2: #fff1ea;
-    --text: #1f1a17;
-    --muted: #7a6f69;
-    --line: #f0e3db;
-    --primary: #ff6b4a;
-    --primary-ink: #ffffff;
-    --primary-soft: #ffe3da;
-    --accent: #6c5ce7;
-    --good: #12b886;
-    --shadow: 0 6px 24px rgba(160, 80, 40, .08);
-    --radius: 18px;
+    --bg: #fff8f4; --surface: #ffffff; --surface-2: #fff1ea; --text: #1f1a17; --muted: #7a6f69; --line: #f0e3db;
+    --primary: #ff6b4a; --primary-ink: #ffffff; --primary-soft: #ffe3da; --accent: #6c5ce7; --good: #0ca678;
+    --shadow: 0 6px 24px rgba(160, 80, 40, .08); --radius: 18px;
     --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #17130f;
-      --surface: #221c18;
-      --surface-2: #2b231e;
-      --text: #f5ede8;
-      --muted: #ab9d94;
-      --line: #3a302a;
-      --primary: #ff7a5c;
-      --primary-soft: #43271f;
-      --accent: #9d8ff5;
-      --shadow: 0 6px 24px rgba(0, 0, 0, .35);
-    }
+    :root { --bg: #17130f; --surface: #221c18; --surface-2: #2b231e; --text: #f5ede8; --muted: #ab9d94; --line: #3a302a;
+      --primary: #ff7a5c; --primary-soft: #43271f; --accent: #9d8ff5; --good: #38d9a9; --shadow: 0 6px 24px rgba(0,0,0,.35); }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; }
-  body {
-    font-family: var(--font);
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.55;
-    min-height: 100dvh;
-    -webkit-font-smoothing: antialiased;
-    word-break: keep-all;
-  }
-  button { font: inherit; color: inherit; }
-  .app {
-    max-width: 480px;
-    margin: 0 auto;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px);
-  }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.55; min-height: 100dvh; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+  button, input { font: inherit; color: inherit; }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px); }
   .screen { display: none; flex: 1; flex-direction: column; animation: fade .35s ease; }
   .screen.on { display: flex; }
   @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-  /* top bar */
   .bar { display: flex; align-items: center; gap: 8px; height: 48px; }
-  .icon-btn {
-    width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent;
-    display: grid; place-items: center; cursor: pointer; color: var(--muted);
-  }
+  .icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; color: var(--muted); flex: none; }
   .icon-btn:active { background: var(--surface-2); }
   .icon-btn svg { width: 24px; height: 24px; }
   .spacer { flex: 1; }
@@ -83,7 +45,6 @@
   .progress > i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 99px; transition: width .3s ease; }
   .step-count { font-size: 13px; color: var(--muted); min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
 
-  /* intro */
   .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 8px 0 16px; }
   .badge { align-self: center; font-size: 13px; font-weight: 600; color: var(--primary); background: var(--primary-soft); padding: 6px 12px; border-radius: 99px; }
   .hero h1 { font-size: clamp(28px, 8vw, 36px); line-height: 1.25; margin: 16px 0 8px; letter-spacing: -0.02em; }
@@ -91,26 +52,17 @@
   .hero p { margin: 0 0 28px; color: var(--muted); font-size: 16px; }
   .hero-art { width: 180px; height: 140px; margin: 0 auto 8px; }
   .gender { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .gender button {
-    border: 2px solid var(--line); background: var(--surface); border-radius: var(--radius);
-    padding: 20px 12px; cursor: pointer; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 8px;
-    font-size: 18px; font-weight: 700; transition: transform .12s, border-color .12s;
-  }
+  .gender button { border: 2px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 20px 12px; cursor: pointer; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; transition: transform .12s, border-color .12s; }
   .gender button:active { transform: scale(.97); border-color: var(--primary); }
   .gender .emoji { font-size: 40px; line-height: 1; }
-  .meta-row { display: flex; justify-content: center; gap: 16px; margin-top: 20px; color: var(--muted); font-size: 13px; }
+  .meta-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 20px; color: var(--muted); font-size: 13px; }
 
-  /* question */
   .q-wrap { flex: 1; display: flex; flex-direction: column; padding-top: 16px; }
   .q-group { font-size: 13px; font-weight: 700; color: var(--primary); }
   .q-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 4px; line-height: 1.35; }
   .q-hint { font-size: 14px; color: var(--muted); margin: 0 0 20px; min-height: 1em; }
   .opts { display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
-  .opt {
-    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px;
-    padding: 14px 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface);
-    text-align: left; cursor: pointer; transition: border-color .12s, background .12s, transform .1s;
-  }
+  .opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 14px 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); text-align: left; cursor: pointer; transition: border-color .12s, background .12s, transform .1s; }
   .opt:active { transform: scale(.985); }
   .opt .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: grid; place-items: center; }
   .opt .txt { flex: 1; min-width: 0; }
@@ -119,11 +71,30 @@
   .opt.sel { border-color: var(--primary); background: var(--primary-soft); }
   .opt.sel .dot { border-color: var(--primary); background: var(--primary); }
   .opt.sel .dot::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
-  .opt:focus-visible, .btn:focus-visible, .gender button:focus-visible, .icon-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-  /* result */
+  /* 슬라이더 문항 */
+  .sl { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px 18px 18px; text-align: center; }
+  .sl-value { font-size: 34px; font-weight: 900; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.2; min-height: 42px; }
+  .sl-live { font-size: 14px; color: var(--muted); margin-top: 6px; min-height: 22px; }
+  .sl-live b { color: var(--primary); }
+  .sl-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+  .step-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-size: 22px; font-weight: 700; cursor: pointer; flex: none; display: grid; place-items: center; line-height: 1; }
+  .step-btn:active { background: var(--surface-2); }
+  input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 44px; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(to right, var(--primary) var(--fill, 50%), var(--line) var(--fill, 50%)); }
+  input[type=range]::-moz-range-track { height: 8px; border-radius: 99px; background: var(--line); }
+  input[type=range]::-moz-range-progress { height: 8px; border-radius: 99px; background: var(--primary); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 3px solid var(--primary); margin-top: -10px; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+  input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 3px solid var(--primary); }
+  .direct { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  .direct input { width: 120px; height: 40px; border-radius: 10px; border: 2px solid var(--line); background: var(--bg); padding: 0 10px; text-align: right; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .direct input:focus { outline: none; border-color: var(--primary); }
+  .zero-btn { margin-top: 10px; border: 0; background: none; color: var(--muted); text-decoration: underline; font-size: 13px; cursor: pointer; padding: 6px; }
+  .next-wrap { margin-top: auto; padding-top: 20px; }
+  .opt:focus-visible, .btn:focus-visible, .gender button:focus-visible, .icon-btn:focus-visible, .step-btn:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
   .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-top: 14px; }
-  .score-card { text-align: center; padding: 28px 20px 24px; position: relative; overflow: hidden; }
+  .score-card { text-align: center; padding: 28px 20px 24px; }
   .score-card .label { color: var(--muted); font-size: 14px; }
   .score { font-size: 72px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
   .score small { font-size: 22px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
@@ -135,20 +106,36 @@
   .top-pct { margin-top: 16px; font-size: 16px; }
   .top-pct b { color: var(--primary); font-size: 20px; }
   .card h2 { font-size: 17px; margin: 0 0 12px; }
+  .card .sub { font-size: 13px; color: var(--muted); margin: -6px 0 12px; }
   .radar { width: 100%; max-width: 320px; display: block; margin: 0 auto; }
   .items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
   .items li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: baseline; }
   .items .nm { font-weight: 600; font-size: 15px; }
-  .items .pt { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .items .pt { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .items .meter { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
   .items .meter i { display: block; height: 100%; border-radius: 99px; background: var(--primary); }
   .items .note { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+  .facts { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .facts td { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .facts td:last-child { text-align: right; font-weight: 700; }
+  .facts small { color: var(--muted); font-weight: 500; }
+  .facts tr.me td { color: var(--primary); }
+  .callout { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-top: 12px; }
+  .tips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .tips li { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 12px; background: var(--surface-2); }
+  .tips .plus { flex: none; min-width: 56px; text-align: center; font-weight: 800; color: var(--good); font-size: 16px; padding-top: 1px; font-variant-numeric: tabular-nums; }
+  .tips b { display: block; font-size: 15px; }
+  .tips span { font-size: 13px; color: var(--muted); }
+  .tips a { display: inline-block; margin-top: 4px; font-size: 13px; color: var(--primary); font-weight: 600; text-decoration: none; }
+  .reads { list-style: none; margin: 0; padding: 0; }
+  .reads li a { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 15px; }
+  .reads li:last-child a { border-bottom: 0; }
+  .reads .tag { flex: none; font-size: 12px; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 2px 8px; border-radius: 99px; }
   .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-  .btn {
-    min-height: 52px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 700; font-size: 16px;
-    display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
-  }
+  .btn { min-height: 52px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; width: 100%; }
+  .btn:disabled { opacity: .4; cursor: default; }
   .btn.primary { background: var(--primary); color: var(--primary-ink); }
+  .btn.kakao { background: #fee500; color: #191919; }
   .btn.ghost { background: var(--surface-2); color: var(--text); }
   .btn.wide { grid-column: 1 / -1; }
   .btn svg { width: 20px; height: 20px; }
@@ -156,27 +143,20 @@
   details summary { cursor: pointer; font-weight: 600; color: var(--text); font-size: 14px; padding: 4px 0; }
   details ul { padding-left: 18px; margin: 8px 0 0; }
   details li { margin-bottom: 4px; }
-  details a { color: var(--muted); }
   .disclaimer { font-size: 12px; color: var(--muted); text-align: center; margin: 20px 0 4px; }
   .foot { display: flex; justify-content: center; gap: 14px; margin-top: 8px; font-size: 12px; }
-  .foot a, .foot button { color: var(--muted); background: none; border: 0; padding: 4px; cursor: pointer; text-decoration: underline; font-size: 12px; }
-  .toast {
-    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%) translateY(20px);
-    background: #222; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 14px; opacity: 0; pointer-events: none; transition: .25s;
-  }
+  .foot a { color: var(--muted); text-decoration: underline; padding: 4px; }
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%) translateY(20px); background: #222; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 14px; opacity: 0; pointer-events: none; transition: .25s; }
   .toast.on { opacity: 1; transform: translateX(-50%); }
-  .shared-banner { background: var(--primary-soft); color: var(--text); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-top: 8px; text-align: center; }
+  .shared-banner { background: var(--primary-soft); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-top: 8px; text-align: center; }
   @media (prefers-reduced-motion: reduce) { .screen { animation: none; } * { transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="app">
 
-  <!-- 인트로 -->
   <section class="screen on" id="intro" aria-labelledby="introTitle">
-    <div class="bar"><div class="spacer"></div>
-      <button class="icon-btn" data-music aria-label="배경음악 켜기/끄기"></button>
-    </div>
+    <div class="bar"><div class="spacer"></div><button class="icon-btn" data-music aria-label="배경음악 켜기/끄기"></button></div>
     <div class="hero">
       <svg class="hero-art" viewBox="0 0 180 140" aria-hidden="true">
         <circle cx="64" cy="70" r="44" fill="var(--primary-soft)"/>
@@ -184,23 +164,20 @@
         <path d="M90 104c-22-14-34-26-34-41a17 17 0 0 1 34-6 17 17 0 0 1 34 6c0 15-12 27-34 41z" fill="var(--primary)"/>
         <text x="90" y="80" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="sans-serif">?</text>
       </svg>
-      <span class="badge">2025 국가통계 기반</span>
+      <span class="badge">국세청 전수자료 · 2025 국가통계</span>
       <h1 id="introTitle">결혼시장에서<br><em>내 점수</em>는 몇 점?</h1>
-      <p>소득·학력·자산·키를 같은 성별·나이대와<br>비교해서 상위 몇 %인지 알려드려요</p>
+      <p>소득·자산·키를 같은 성별·나이대와<br>비교해서 상위 몇 %인지 알려드려요</p>
       <div class="gender" role="group" aria-label="성별 선택">
         <button type="button" data-sex="male"><span class="emoji" aria-hidden="true">🙋‍♂️</span>남자</button>
         <button type="button" data-sex="female"><span class="emoji" aria-hidden="true">🙋‍♀️</span>여자</button>
       </div>
-      <div class="meta-row"><span>⏱ 약 1분</span><span>📝 12문항</span><span>🔒 저장 안 함</span></div>
+      <div class="meta-row"><span>⏱ 약 2분</span><span>📝 15문항</span><span>🔒 입력값 저장 안 함</span></div>
     </div>
   </section>
 
-  <!-- 문항 -->
-  <section class="screen" id="quiz" aria-live="polite">
+  <section class="screen" id="quiz">
     <div class="bar">
-      <button class="icon-btn" id="backBtn" aria-label="이전 문항">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
+      <button class="icon-btn" id="backBtn" aria-label="이전 문항"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
       <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
       <span class="step-count" id="stepCount"></span>
       <button class="icon-btn" data-music aria-label="배경음악 켜기/끄기"></button>
@@ -209,23 +186,21 @@
       <div class="q-group" id="qGroup"></div>
       <h2 class="q-title" id="qTitle"></h2>
       <p class="q-hint" id="qHint"></p>
-      <div class="opts" id="opts" role="radiogroup" aria-labelledby="qTitle"></div>
+      <div id="qBody"></div>
+      <div class="next-wrap" id="nextWrap" hidden><button class="btn primary" id="nextBtn" type="button">다음</button></div>
     </div>
   </section>
 
-  <!-- 결과 -->
   <section class="screen" id="result">
     <div class="bar">
-      <button class="icon-btn" id="homeBtn" aria-label="처음으로">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
-      </button>
+      <button class="icon-btn" id="homeBtn" aria-label="처음으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
       <div class="spacer"></div>
       <button class="icon-btn" data-music aria-label="배경음악 켜기/끄기"></button>
     </div>
     <div id="sharedBanner" class="shared-banner" hidden>친구가 공유한 결과예요. 나도 해볼까요?</div>
 
     <div class="card score-card">
-      <div class="label" id="resSex">결혼시장 점수</div>
+      <div class="label" id="resSex"></div>
       <div class="score"><span id="scoreNum">0</span><small> / 100</small></div>
       <div class="grade-row">
         <div class="grade" id="gradeBadge">-</div>
@@ -234,9 +209,28 @@
       <div class="top-pct" id="topPct"></div>
     </div>
 
+    <div class="btns">
+      <button class="btn kakao" id="kakaoBtn" type="button" hidden>💬 카카오톡 공유</button>
+      <button class="btn primary" id="shareBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>공유하기</button>
+      <button class="btn ghost" id="saveBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>이미지 저장</button>
+    </div>
+
     <div class="card">
       <h2>항목별 밸런스</h2>
       <svg class="radar" id="radar" viewBox="0 0 320 300" role="img" aria-label="항목별 점수 레이더 차트"></svg>
+    </div>
+
+    <div class="card" id="tipsCard">
+      <h2>점수 올리기 팁 💪</h2>
+      <p class="sub">지금 바꿀 수 있는 것만 골랐어요</p>
+      <ul class="tips" id="tips"></ul>
+    </div>
+
+    <div class="card">
+      <h2>소득, 현실은 이래요</h2>
+      <p class="sub">국세청 근로소득 전수자료 (2024년 귀속, 2,107만 명)</p>
+      <table class="facts" id="facts"></table>
+      <div class="callout" id="factNote"></div>
     </div>
 
     <div class="card">
@@ -244,305 +238,367 @@
       <ul class="items" id="items"></ul>
     </div>
 
-    <div class="btns">
-      <button class="btn primary" id="shareBtn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-        공유하기
-      </button>
-      <button class="btn ghost" id="saveBtn" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-        이미지 저장
-      </button>
-      <button class="btn ghost wide" id="retryBtn" type="button">다시 하기</button>
-      <a class="btn ghost wide" href="https://redchupa.com/entry/%EA%B2%B0%ED%98%BC-%EC%8B%9C%EC%9E%A5%EC%97%90%EC%84%9C-%EB%82%B4%EC%A0%90%EC%88%98%EB%8A%94-%EB%AA%87%EC%A0%90%EC%9D%BC%EA%B9%8C-%EA%B2%B0%ED%98%BC%EC%A0%95%EB%B3%B4%ED%9A%8C%EC%82%AC-%EC%A0%90%EC%88%98-%ED%85%8C%EC%8A%A4%ED%8A%B8" target="_blank" rel="noopener">📖 점수 해설 글 보기</a>
+    <div class="card">
+      <h2>더 읽어보기</h2>
+      <ul class="reads" id="reads"></ul>
     </div>
+
+    <div class="btns"><button class="btn ghost wide" id="retryBtn" type="button">다시 하기</button></div>
 
     <div class="card">
       <details>
         <summary>점수는 어떻게 계산되나요?</summary>
         <ul>
-          <li>항목마다 내 선택이 같은 성별(소득·키는 같은 나이대까지)에서 <b>상위 몇 %</b>인지 계산하고, 그 백분위에 항목 가중치를 곱해 더해요.</li>
-          <li>가상 인구 20만 명으로 시뮬레이션해서 <b>딱 중간인 사람이 50점</b>이 되도록 맞췄어요. 등급은 동성 중 상위 1%(S)·5%(A)·15%(B)·35%(C)·65%(D)·90%(E) 기준이에요.</li>
-          <li>나이는 평균 초혼연령(남 33.9세, 여 31.6세) 전후를, 여성 체형은 건강 범위(체지방 18~24%)를 기준으로 점수를 매겨요.</li>
-          <li>외모·성격·직업 분포는 공식 통계가 없어 추정치예요.</li>
+          <li>항목마다 내 답이 비교 집단(소득·키·자산은 같은 성별·나이대)에서 <b>상위 몇 %</b>인지 구하고, 그 백분위에 가중치를 곱해 더해요.</li>
+          <li>백분위를 그대로 쓰기 때문에 상위 1%와 상위 10%의 점수 차이는 크지 않아요. 극소수 고소득·고자산이 점수를 좌우하지 않게 했어요.</li>
+          <li>가상 인구 30만 명 시뮬레이션으로 <b>딱 중간인 사람이 50점</b>이 되도록 맞췄어요. 등급은 동성 중 상위 1%(S)·5%(A)·15%(B)·35%(C)·65%(D)·90%(E) 기준이에요.</li>
+          <li>소득은 월 85만원 미만 단시간 일자리를 뺀 직장인과 비교해요. 나이는 평균 초혼연령, BMI는 대한비만학회 정상 범위를 기준으로 해요.</li>
+          <li>본인 자산·학력·직업·외모·성격 분포는 공식 통계가 부족해 추정치예요.</li>
         </ul>
       </details>
       <details style="margin-top:8px">
         <summary>데이터 출처</summary>
         <ul>
-          <li>소득: 국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」 성·연령별 평균·중위소득 (2026.2)</li>
-          <li>부모 자산: 2025 가계금융복지조사 순자산 분위 경계값 (KOSIS DT_1HDAAA21)</li>
-          <li>나이: 2025 혼인·이혼 통계 평균 초혼연령 (2026.3)</li>
-          <li>키: 제8차 한국인 인체치수조사 (국가기술표준원)</li>
-          <li>체성분: 한국인 18~39세 체성분 기준치 (Korean J Intern Med, 2015)</li>
-          <li>학력: OECD 교육지표 2025 (25~34세 고등교육 이수율 70.6%)</li>
-          <li>흡연·음주: 2024 국민건강영양조사 (질병관리청)</li>
+          <li>소득: 국세청 「근로소득 백분위(천분위) 자료」 2024년 귀속 / 국가데이터처 「2024년 임금근로일자리 소득」 연령별 소득구간 분포·성연령별 중위소득</li>
+          <li>부모 자산: 2025 가계금융복지조사 순자산 분위 경계값</li>
+          <li>본인 자산: 2025 가계금융복지조사 39세 이하 가구 평균 순자산 기반 추정</li>
+          <li>나이: 2025 혼인·이혼 통계 평균 초혼연령</li>
+          <li>키: 제8차 한국인 인체치수조사, 국민건강영양조사</li>
+          <li>BMI·흡연·음주: 2024 국민건강영양조사 (비만율 남 48.8%·여 26.2%, 흡연율 남 28.5%·여 4.2%)</li>
+          <li>학력: OECD 교육지표 2025 / 부모 노후: 2025 사회조사 (노후 준비 71.5%)</li>
         </ul>
       </details>
     </div>
 
     <p class="disclaimer">재미로 보는 지표예요. 사람의 가치는 숫자로 매길 수 없어요 🙂</p>
-    <div class="foot">
-      <a href="https://www.paypal.com/ncp/payment/HG9KNC262PLAC" target="_blank" rel="noopener">☕ 개발자 응원하기</a>
-    </div>
+    <div class="foot"><a href="https://www.paypal.com/ncp/payment/HG9KNC262PLAC" target="_blank" rel="noopener">☕ 개발자 응원하기</a></div>
   </section>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
 <audio id="bgm" src="assets/bgm.mp3" loop preload="none"></audio>
 
-<script src="config.js?v=20261201"></script>
-<script src="calibration.js?v=20261201"></script>
+<script src="config.js?v=20261201c"></script>
+<script src="calibration.js?v=20261201c"></script>
 <script>
 (function () {
   'use strict';
-  const Y = window.YS, CAL = window.YS_CALIB;
-  const $ = s => document.querySelector(s);
-  const QS = Y.QUESTIONS;
-  const state = { sex: null, answers: [], step: 0 };
+  // 카카오 공유: developers.kakao.com 에서 앱을 만들고 JavaScript 키를 넣으면 버튼이 나타나요
+  const KAKAO_JS_KEY = '';
+  const SITE_URL = 'https://yourfacescore.netlify.app/';
+  const BLOG = 'https://redchupa.com/entry/';
 
-  // ---------- 저장소 (실패해도 동작) ----------
+  const Y = window.YS, CAL = window.YS_CALIB, QS = Y.QUESTIONS;
+  const $ = s => document.querySelector(s);
+  const state = { sex: null, answers: {}, step: 0 };
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
 
   // ---------- 배경음악 ----------
-  const bgm = $('#bgm');
-  bgm.volume = 0.35;
+  const bgm = $('#bgm'); bgm.volume = 0.35;
   let musicOn = store.get('ys-music') !== 'off';
   const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
   const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>';
-  function paintMusic() {
-    const playing = !bgm.paused;
-    document.querySelectorAll('[data-music]').forEach(b => {
-      b.innerHTML = playing ? ICON_ON : ICON_OFF;
-      b.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    });
-  }
-  function playMusic() {
-    const p = bgm.play();
-    if (p && p.catch) p.catch(() => {}).finally(paintMusic); else paintMusic();
-  }
+  function paintMusic() { const on = !bgm.paused; document.querySelectorAll('[data-music]').forEach(b => { b.innerHTML = on ? ICON_ON : ICON_OFF; b.setAttribute('aria-pressed', on); }); }
+  function playMusic() { const p = bgm.play(); if (p && p.catch) p.catch(() => {}).finally(paintMusic); }
   document.querySelectorAll('[data-music]').forEach(b => b.addEventListener('click', () => {
     if (bgm.paused) { musicOn = true; playMusic(); } else { musicOn = false; bgm.pause(); }
-    store.set('ys-music', musicOn ? 'on' : 'off');
-    paintMusic();
+    store.set('ys-music', musicOn ? 'on' : 'off'); paintMusic();
   }));
-  bgm.addEventListener('play', paintMusic);
-  bgm.addEventListener('pause', paintMusic);
-  paintMusic();
+  bgm.addEventListener('play', paintMusic); bgm.addEventListener('pause', paintMusic); paintMusic();
 
-  // ---------- 화면 전환 ----------
-  function show(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
-    window.scrollTo(0, 0);
-  }
+  function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
+  const ctx = () => Y.ctxOf(state.sex, state.answers);
 
-  function band() {
-    const ageIdx = state.answers[0];
-    if (ageIdx == null) return '30-34';
-    return Y.getOptions(QS[0], state.sex).at(ageIdx).band;
-  }
-
-  // ---------- 문항 ----------
+  // ---------- 문항 렌더링 ----------
   function renderQuestion() {
     const q = QS[state.step];
-    const opts = Y.getOptions(q, state.sex, band());
     $('#qGroup').textContent = q.group;
     $('#qTitle').textContent = q.title;
     $('#qHint').textContent = q.hint || '';
     $('#stepCount').textContent = (state.step + 1) + '/' + QS.length;
     $('#progressFill').style.width = (state.step / QS.length * 100) + '%';
-    const box = $('#opts');
-    box.innerHTML = '';
-    opts.forEach((o, i) => {
+    const body = $('#qBody'); body.innerHTML = '';
+    if (q.type === 'choice') renderChoice(q, body); else renderSlider(q, body);
+  }
+
+  let locking = false;
+  function renderChoice(q, body) {
+    $('#nextWrap').hidden = true;
+    const box = document.createElement('div');
+    box.className = 'opts'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-labelledby', 'qTitle');
+    Y.optionsOf(q, state.sex).forEach((o, i) => {
       const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'opt' + (state.answers[state.step] === i ? ' sel' : '');
-      b.setAttribute('role', 'radio');
-      b.setAttribute('aria-checked', state.answers[state.step] === i ? 'true' : 'false');
+      const sel = state.answers[q.id] === i;
+      b.type = 'button'; b.className = 'opt' + (sel ? ' sel' : '');
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', sel);
       b.innerHTML = '<span class="dot"></span><span class="txt"><b></b>' + (o.sub ? '<small></small>' : '') + '</span>';
       b.querySelector('b').textContent = o.label;
       if (o.sub) b.querySelector('small').textContent = o.sub;
-      b.addEventListener('click', () => choose(i, b));
+      b.addEventListener('click', () => {
+        if (locking) return; locking = true;
+        state.answers[q.id] = i;
+        box.querySelectorAll('.opt').forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-checked', 'false'); });
+        b.classList.add('sel'); b.setAttribute('aria-checked', 'true');
+        setTimeout(() => { locking = false; next(); }, 220);
+      });
       box.appendChild(b);
     });
+    body.appendChild(box);
   }
-  let locking = false;
-  function choose(i, el) {
-    if (locking) return;
-    locking = true;
-    state.answers[state.step] = i;
-    // 나이가 바뀌면 나이대에 따라 달라지는 문항(소득·키) 응답은 그대로 두되 인덱스만 유지
-    document.querySelectorAll('.opt').forEach(o => { o.classList.remove('sel'); o.setAttribute('aria-checked', 'false'); });
-    el.classList.add('sel'); el.setAttribute('aria-checked', 'true');
-    setTimeout(() => {
-      locking = false;
-      if (state.step < QS.length - 1) { state.step++; renderQuestion(); }
-      else finish();
-    }, 220);
-  }
-  $('#backBtn').addEventListener('click', () => {
-    if (state.step === 0) { show('intro'); return; }
-    state.step--; renderQuestion();
-  });
 
+  // 로그 슬라이더에서 +/- 버튼 간격
+  function niceStep(v) {
+    if (v < 1000) return 100;
+    if (v < 10000) return 100;
+    if (v < 30000) return 500;
+    if (v < 100000) return 1000;
+    return 10000;
+  }
+  function renderSlider(q, body) {
+    const c = ctx(), s = q.slider;
+    const isLog = !!s.log;
+    const range = Y.sliderRange(q, state.sex);
+    const ls = isLog ? Y.logSlider(s.log[0], s.log[1]) : null;
+    let val = state.answers[q.id] != null ? state.answers[q.id] : s.def(c);
+    const wrap = document.createElement('div');
+    wrap.className = 'sl';
+    wrap.innerHTML =
+      '<div class="sl-value" aria-live="polite"></div><div class="sl-live"></div>' +
+      '<div class="sl-row"><button class="step-btn" type="button" aria-label="줄이기">−</button>' +
+      '<input type="range" aria-label="' + q.name + '"><button class="step-btn" type="button" aria-label="늘리기">+</button></div>' +
+      '<label class="direct">직접 입력 <input type="number" inputmode="numeric"> ' + s.unit + '</label>' +
+      (s.zeroLabel ? '<button class="zero-btn" type="button">' + s.zeroLabel + '</button>' : '');
+    body.appendChild(wrap);
+    const vEl = wrap.querySelector('.sl-value'), liveEl = wrap.querySelector('.sl-live');
+    const rng = wrap.querySelector('input[type=range]'), num = wrap.querySelector('input[type=number]');
+    const [minus, plus] = wrap.querySelectorAll('.step-btn');
+    if (isLog) { rng.min = 0; rng.max = 1000; rng.step = 1; }
+    else { rng.min = range.min; rng.max = range.max; rng.step = s.step || 1; }
+    const lo = isLog ? 0 : range.min, hi = isLog ? s.log[1] * 5 : range.max;
+
+    function set(v, from) {
+      v = Math.round(Math.max(lo, Math.min(hi, v)));
+      val = v; state.answers[q.id] = v;
+      vEl.textContent = q.display(v);
+      liveEl.innerHTML = q.live ? q.live(ctx(), v) : '';
+      if (from !== 'range') rng.value = isLog ? ls.toPos(v) : v;
+      const pct = (rng.value - rng.min) / (rng.max - rng.min) * 100;
+      rng.style.setProperty('--fill', pct + '%');
+      if (from !== 'num') num.value = v;
+    }
+    rng.addEventListener('input', () => set(isLog ? Y.roundNice(ls.toValue(+rng.value)) : +rng.value, 'range'));
+    num.addEventListener('input', () => { if (num.value !== '') set(+num.value, 'num'); });
+    num.addEventListener('blur', () => set(val));
+    minus.addEventListener('click', () => set(isLog ? Math.max(0, val - niceStep(val - 1)) : val - (s.step || 1)));
+    plus.addEventListener('click', () => set(isLog ? (val <= 0 ? s.log[0] : val + niceStep(val)) : val + (s.step || 1)));
+    const zb = wrap.querySelector('.zero-btn'); if (zb) zb.addEventListener('click', () => set(0));
+    set(val);
+    $('#nextWrap').hidden = false;
+  }
+  $('#nextBtn').addEventListener('click', next);
+
+  function next() {
+    if (state.step < QS.length - 1) { state.step++; renderQuestion(); } else finish();
+  }
+  $('#backBtn').addEventListener('click', () => { if (state.step === 0) { show('intro'); return; } state.step--; renderQuestion(); });
   document.querySelectorAll('[data-sex]').forEach(b => b.addEventListener('click', () => {
-    state.sex = b.dataset.sex; state.answers = []; state.step = 0;
+    state.sex = b.dataset.sex; state.answers = {}; state.step = 0;
     if (musicOn && bgm.paused) playMusic();
     show('quiz'); renderQuestion();
   }));
 
-  // ---------- 점수 계산 ----------
+  // ---------- 점수 ----------
   function compute(sex, answers) {
-    const ageOpt = Y.getOptions(QS[0], sex).at(answers[0]);
-    const bd = ageOpt.band;
-    let raw = 0;
-    const items = [];
-    QS.forEach((q, i) => {
-      const opt = Y.getOptions(q, sex, bd).at(answers[i]);
-      const v = Y.valueOf(q, sex, opt);
+    const c = Y.ctxOf(sex, answers);
+    let raw = 0; const items = [];
+    for (const q of QS) {
+      const e = Y.evaluate(q, c, answers[q.id]);
       const w = q.weight[sex];
-      raw += w * v;
-      items.push({ q, opt, v, w, pts: w * v, kind: Y.kindOf(q, sex) });
-    });
+      raw += w * e.v;
+      items.push(Object.assign({ q, w, pts: w * e.v }, e));
+    }
     const final = Y.toFinal(raw, sex, CAL);
     const top = Y.topPercent(final, sex, CAL);
-    const grade = Y.gradeOf(top);
     const groups = Y.GROUPS.map(g => {
       const its = items.filter(it => it.q.group === g);
-      const w = its.reduce((a, it) => a + it.w, 0);
-      const p = its.reduce((a, it) => a + it.pts, 0);
-      return { g, v: w ? p / w : 0, pts: p, w };
+      const w = its.reduce((a, it) => a + it.w, 0), p = its.reduce((a, it) => a + it.pts, 0);
+      return { g, v: w ? p / w : 0 };
     });
-    return { raw, final, top, grade, items, groups, band: bd, ageOpt };
+    return { c, raw, final, top, grade: Y.gradeOf(top), items, groups };
   }
+  const fmtTop = t => t < 1 ? (t < 0.1 ? '0.1% 미만' : t.toFixed(1) + '%') : (t < 10 ? (Math.floor(t * 10) / 10).toFixed(1) + '%' : Math.round(t) + '%');
 
-  const fmtTop = t => t < 1 ? '1% 미만' : (t >= 99.5 ? '99%' : (t < 10 ? (Math.floor(t * 10) / 10).toFixed(1) : Math.round(t)) + '%');
-  const bandLabel = b => b.replace('-', '~') + '세';
-  function noteFor(it, sex, bd) {
-    const top = (1 - it.v) * 100;
-    const who = sex === 'male' ? '남성' : '여성';
-    switch (it.q.id) {
-      case 'age': return '평균 초혼연령 ' + (sex === 'male' ? '남 33.9세' : '여 31.6세') + ' (2025)';
-      case 'income': return it.opt.fixedP != null ? '소득 없음' : bandLabel(bd) + ' ' + who + ' 임금근로자 중 상위 ' + fmtTop(top);
-      case 'height': return bandLabel(bd) + ' ' + who + ' 중 상위 ' + fmtTop(top);
-      case 'body': return it.kind === 'score' ? '건강 범위(체지방 18~24%) 기준 점수' : '같은 연령대 ' + who + ' 골격근 비율 상위 ' + fmtTop(top);
-      case 'asset': return '전국 가구 순자산 ' + it.opt.sub;
-      case 'smoke': return sex === 'male' ? '성인 남성 흡연율 28.5%' : '성인 여성 흡연율 4.2%';
-      default: return '상위 ' + fmtTop(top) + (['face', 'personality', 'job'].includes(it.q.id) ? ' (추정)' : '');
+  // ---------- 점수 올리기 팁 ----------
+  const L = {
+    sideJob: { t: '직장인 부업 추천 가이드', u: BLOG + '2026-%ec%a7%81%ec%9e%a5%ec%9d%b8-%eb%b6%80%ec%97%85-%ec%b6%94%ec%b2%9c-%ea%b0%80%ec%9d%b4%eb%93%9c-%ec%95%bc%ea%b7%bc-%ed%9b%84-%ea%b0%80%eb%8a%a5%ed%95%9c-%ed%98%84%ec%8b%a4-%eb%b6%80%ec%97%85%ea%b3%bc-%ec%84%b8%ea%b8%88-%ec%a3%bc%ec%9d%98%ec%82%ac%ed%95%ad/' },
+    deposit: { t: '2026 예금·적금 금리 비교', u: BLOG + '2026-%ec%98%88%ea%b8%88%ec%a0%81%ea%b8%88-%ea%b8%88%eb%a6%ac-%eb%b9%84%ea%b5%90-%ec%b4%9d%ec%a0%95%eb%a6%ac-%ec%9d%80%ed%96%89%eb%b3%84-%ec%b5%9c%ea%b3%a0%ea%b8%88%eb%a6%ac%eb%b6%80%ed%84%b0-%ea%b0%80%ec%9e%85%eb%b0%a9%eb%b2%95%ea%b9%8c%ec%a7%80/' },
+    youth: { t: '2026 청년지원금 총정리 (청년내일저축계좌·미래적금)', u: BLOG + '2026-%ec%b2%ad%eb%85%84%ec%a7%80%ec%9b%90%ea%b8%88-%ec%b4%9d%ec%a0%95%eb%a6%ac-%ec%b2%ad%eb%85%84%eb%82%b4%ec%9d%bc%ec%a0%80%ec%b6%95%ea%b3%84%ec%a2%8c%eb%b6%80%ed%84%b0-%eb%af%b8%eb%9e%98%ec%a0%81%ea%b8%88%ea%b9%8c%ec%a7%80-%ed%95%9c%eb%b2%88%ec%97%90-%ec%b1%99%ea%b8%b0%ea%b8%b0/' },
+    frugal: { t: '생활비 절약 방법 — 고정비 점검 습관', u: BLOG + '2026-%ec%83%9d%ed%99%9c%eb%b9%84-%ec%a0%88%ec%95%bd-%eb%b0%a9%eb%b2%95-%ec%b4%9d%ec%a0%95%eb%a6%ac-%eb%a7%a4%eb%8b%ac-10%eb%a7%8c%ec%9b%90-%eb%8d%94-%ec%95%84%eb%81%bc%eb%8a%94-%ed%98%84%ec%8b%a4-%ec%8a%b5%ea%b4%80/' },
+    stock: { t: '국내 주식 투자 입문 가이드', u: BLOG + '2026-%ea%b5%ad%eb%82%b4-%ec%a3%bc%ec%8b%9d-%ed%88%ac%ec%9e%90-%ec%99%84%ec%a0%84-%ec%9e%85%eb%ac%b8-%ea%b0%80%ec%9d%b4%eb%93%9c-%ea%b3%84%ec%a2%8c-%ea%b0%9c%ec%84%a4%eb%b6%80%ed%84%b0-%ec%a2%85%eb%aa%a9-%ec%84%a0%ed%83%9d%ea%b9%8c%ec%a7%80-%ec%b4%88%eb%b3%b4-%ed%83%88%ec%b6%9c/' },
+    diet: { t: '30대 직장인 다이어트 — 야근하면서 -10kg', u: BLOG + '2026-30%eb%8c%80-%ec%a7%81%ec%9e%a5%ec%9d%b8-%eb%8b%a4%ec%9d%b4%ec%96%b4%ed%8a%b8-%eb%91%90-%ec%95%84%ec%9d%b4-%ec%95%84%eb%b9%a0%ea%b0%80-%ec%95%bc%ea%b7%bc%ed%95%98%eb%a9%b4%ec%84%9c-10kg-%eb%b9%bc%eb%8a%94-%eb%b2%95/' },
+    dietAll: { t: '다이어트 방법 총정리', u: BLOG + '2026-%eb%8b%a4%ec%9d%b4%ec%96%b4%ed%8a%b8-%eb%b0%a9%eb%b2%95-%ec%b4%9d%ec%a0%95%eb%a6%ac-%eb%b4%84%ec%b2%a0-%ec%82%b4%eb%b9%bc%ea%b8%b0-%ec%9b%90%eb%a6%ac%eb%b6%80%ed%84%b0-%ec%8b%a4%ec%b2%9c-%ed%8c%81%ea%b9%8c%ec%a7%80/' },
+    checkup: { t: '30대 직장인 건강검진 정리', u: BLOG + '2026-30%eb%8c%80-%ec%a7%81%ec%9e%a5%ec%9d%b8-%ea%b1%b4%ea%b0%95%ea%b2%80%ec%a7%84-%ea%b0%80%ec%9d%b4%eb%93%9c-%ec%a7%9d%ec%88%98%ed%95%b4-%ec%b6%9c%ec%83%9d%ec%9e%90-%ea%b2%80%ec%a7%84-%ed%95%ad%eb%aa%a9-%ec%b6%94%ea%b0%80%ea%b2%80%ec%82%ac-%ec%b4%9d%ec%a0%95%eb%a6%ac/' },
+    newlywed: { t: '신혼부부 특별공급, 자격부터 신청까지', u: BLOG + '2026-%ec%8b%a0%ed%98%bc%eb%b6%80%eb%b6%80-%ed%8a%b9%eb%b3%84%ea%b3%b5%ea%b8%89-%ec%99%84%eb%b2%bd-%ea%b0%80%ec%9d%b4%eb%93%9c-%ec%98%81%ec%9c%a0%ec%95%84-%eb%b6%80%eb%aa%a8%ea%b0%80-%ec%a0%95%eb%a6%ac%ed%95%9c-%ec%9e%90%ea%b2%a9-%ea%b0%80%ec%a0%90-%ec%8b%a0%ec%b2%ad%eb%b2%95/' },
+    original: { t: '결혼시장 점수 테스트 해설', u: 'https://redchupa.com/entry/%EA%B2%B0%ED%98%BC-%EC%8B%9C%EC%9E%A5%EC%97%90%EC%84%9C-%EB%82%B4%EC%A0%90%EC%88%98%EB%8A%94-%EB%AA%87%EC%A0%90%EC%9D%BC%EA%B9%8C-%EA%B2%B0%ED%98%BC%EC%A0%95%EB%B3%B4%ED%9A%8C%EC%82%AC-%EC%A0%90%EC%88%98-%ED%85%8C%EC%8A%A4%ED%8A%B8/' }
+  };
+  function buildTips(sex, answers, base) {
+    const a = answers, h = a.height / 100, list = [];
+    const idx = id => QS.find(q => q.id === id);
+    const tryTip = (title, desc, patch, link) => {
+      const r = compute(sex, Object.assign({}, a, patch));
+      const d = r.final - base.final;
+      if (d >= 0.3) list.push({ title, desc, d, link });
+    };
+    const smokeOpts = Y.optionsOf(idx('smoke'), sex);
+    if (a.smoke === 0) tryTip('금연하기', '흡연자는 결혼정보회사에서 가장 많이 걸러지는 조건 중 하나예요', { smoke: 1 }, L.checkup);
+    if (a.exercise < 2) tryTip('운동 주 3회로 늘리기', '성인 절반 가까이는 운동을 거의 안 해요. 꾸준함만으로 앞서갈 수 있어요', { exercise: 2 }, L.dietAll);
+    if (a.drink < 2) tryTip('술자리 줄이기', '한 달에 몇 번 수준으로', { drink: 2 }, L.checkup);
+    const bmi = a.weight / (h * h);
+    if (bmi >= 23 || bmi < 18.5) {
+      const tb = bmi >= 23 ? 22.9 : 18.5;
+      const target = bmi >= 23 ? Math.floor(tb * h * h) : Math.ceil(tb * h * h);
+      const diff = target - a.weight;
+      tryTip((diff < 0 ? Math.abs(diff) + 'kg 감량' : diff + 'kg 증량') + '으로 정상 BMI 만들기', '목표 ' + target + 'kg (정상 범위 BMI 18.5~22.9)', { weight: target }, L.diet);
     }
+    if (a.saving < 3) tryTip('저축 비율 한 단계 올리기', '월급의 ' + ['10~30%', '30~50%', '50% 이상'][a.saving], { saving: a.saving + 1 }, L.deposit);
+    const save = a.income > 0 ? Math.round(a.income * 0.3 / 100) * 100 : 1200;
+    tryTip('1년 동안 ' + Y.won(save) + ' 모으기', '연소득의 30% 저축 기준', { selfAsset: (a.selfAsset || 0) + save }, a.age < 35 ? L.youth : L.stock);
+    if (a.income > 0) tryTip('연소득 1,000만원 늘리기', '이직·부업·자격증으로', { income: a.income + 1000 }, L.sideJob);
+    list.sort((x, y) => y.d - x.d);
+    return list.slice(0, 4);
   }
 
   // ---------- 결과 ----------
   let last = null;
+  function encode(sex, answers) { return 'r=' + (sex === 'male' ? 'm' : 'f') + '-' + QS.map(q => answers[q.id]).join('.'); }
   function finish() {
-    const hash = 'r=' + (state.sex === 'male' ? 'm' : 'f') + '-' + state.answers.join('.');
+    const hash = encode(state.sex, state.answers);
     history.replaceState(null, '', '#' + hash);
     try { sessionStorage.setItem('ys-own', '#' + hash); } catch (e) {}
-    renderResult(state.sex, state.answers, false);
+    renderResult(state.sex, Object.assign({}, state.answers), false);
   }
 
   function renderResult(sex, answers, shared) {
     const r = compute(sex, answers);
     last = { sex, answers, r };
     $('#sharedBanner').hidden = !shared;
-    $('#resSex').textContent = (sex === 'male' ? '남성' : '여성') + ' · ' + r.ageOpt.label + ' 결혼시장 점수';
+    $('#resSex').textContent = r.c.who + ' · 만 ' + answers.age + '세 결혼시장 점수';
     $('#gradeBadge').textContent = r.grade.g;
     $('#gradeName').textContent = r.grade.g + '등급 · ' + r.grade.name;
-    $('#gradeDesc').textContent = gradeComment(r.grade.g);
+    $('#gradeDesc').textContent = ({ S: '결정사 VIP 라운지 직행', A: '어딜 가도 인기 많은 편', B: '충분히 매력적인 조건', C: '평균보다 한 뼘 위', D: '딱 대한민국 보통', E: '조금만 더 힘내요', F: '숫자는 숫자일 뿐!' })[r.grade.g];
     $('#topPct').innerHTML = '같은 성별 중 <b>상위 ' + fmtTop(r.top) + '</b>';
     countUp($('#scoreNum'), Math.round(r.final));
     drawRadar(r.groups);
+
+    // 항목별
     const ul = $('#items'); ul.innerHTML = '';
-    const byGroup = {};
-    r.items.forEach(it => { (byGroup[it.q.group] = byGroup[it.q.group] || []).push(it); });
-    Y.GROUPS.forEach(g => {
-      const its = byGroup[g]; if (!its) return;
-      its.forEach(it => {
-        const li = document.createElement('li');
-        li.innerHTML = '<span class="nm"></span><span class="pt"></span><span class="meter"><i></i></span><span class="note"></span>';
-        li.querySelector('.nm').textContent = itemName(it.q) + ' · ' + it.opt.label;
-        li.querySelector('.pt').textContent = it.pts.toFixed(1) + ' / ' + it.w;
-        li.querySelector('.meter i').style.width = Math.max(2, it.v * 100) + '%';
-        li.querySelector('.note').textContent = noteFor(it, sex, r.band);
-        ul.appendChild(li);
-      });
+    Y.GROUPS.forEach(g => r.items.filter(it => it.q.group === g).forEach(it => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="nm"></span><span class="pt"></span><span class="meter"><i></i></span><span class="note"></span>';
+      li.querySelector('.nm').textContent = it.q.name + ' · ' + it.label;
+      li.querySelector('.pt').textContent = it.pts.toFixed(1) + ' / ' + it.w;
+      li.querySelector('.meter i').style.width = Math.max(2, it.v * 100) + '%';
+      li.querySelector('.note').textContent = it.note;
+      ul.appendChild(li);
+    }));
+
+    // 소득 현실 체크
+    const med = Y.incomeMedianAnnual(sex, r.c.band);
+    const inc = answers.income;
+    const rows = [
+      ['상위 0.1%', '연 6억원 이상', '평균 약 10억'],
+      ['상위 1%', '연 1억 8,600만원 이상', '평균 3억 4,600만'],
+      ['상위 5%', '연 1억 1,550만원 이상', ''],
+      ['상위 10%', '연 8,940만원 이상', ''],
+      ['상위 30%', '연 5,000만원 이상', ''],
+      ['중위 (딱 중간)', '연 3,390만원', '평균은 4,475만'],
+      [r.c.bandLabel + ' ' + r.c.who + ' 중위', '연 ' + Y.won(med), '임금근로일자리 통계']
+    ];
+    $('#facts').innerHTML = rows.map((x, i) => '<tr' + (i === rows.length - 1 ? ' class="me"' : '') + '><td>' + x[0] + (x[2] ? '<br><small>' + x[2] + '</small>' : '') + '</td><td>' + x[1] + '</td></tr>').join('');
+    $('#factNote').innerHTML = '평균(4,475만원)이 중위(3,390만원)보다 높은 건 <b>상위 0.1%(약 2만 명)의 평균이 10억</b>이라 전체 평균을 끌어올리기 때문이에요. 체감되는 "보통"은 중위값에 더 가까워요.' +
+      (inc > 0 && inc < med ? ' 지금 연소득은 또래 중위보다 낮지만, 30대 후반까지 소득이 가장 빠르게 오르는 시기예요.' : '');
+
+    // 팁
+    const tips = buildTips(sex, answers, r);
+    $('#tipsCard').hidden = tips.length === 0;
+    $('#tips').innerHTML = '';
+    tips.forEach(t => {
+      const li = document.createElement('li');
+      li.innerHTML = '<div class="plus">+' + t.d.toFixed(1) + '점</div><div><b></b><span></span><br><a target="_blank" rel="noopener"></a></div>';
+      li.querySelector('b').textContent = t.title;
+      li.querySelector('span').textContent = t.desc;
+      const a = li.querySelector('a'); a.href = t.link.u; a.textContent = '📖 ' + t.link.t + ' →';
+      $('#tips').appendChild(li);
+    });
+
+    // 더 읽어보기
+    const reads = [['해설', L.original], ['결혼 준비', L.newlywed], ['재테크', L.deposit], ['청년', L.youth], ['건강', L.diet]];
+    $('#reads').innerHTML = '';
+    reads.forEach(([tag, l]) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<a target="_blank" rel="noopener"><span class="tag"></span><span></span></a>';
+      li.querySelector('a').href = l.u; li.querySelector('.tag').textContent = tag; li.querySelector('span:last-child').textContent = l.t;
+      $('#reads').appendChild(li);
     });
     show('result');
   }
-  const ITEM_NAMES = { age: '나이', income: '연소득', education: '학력', job: '직업', height: '키', face: '얼굴', body: '체형', asset: '부모 자산', personality: '성격', smoke: '흡연', exercise: '운동', drink: '음주' };
-  const itemName = q => ITEM_NAMES[q.id] || q.group;
-  function gradeComment(g) {
-    return ({ S: '결정사 VIP 라운지 직행', A: '어딜 가도 인기 많은 편', B: '충분히 매력적인 조건', C: '평균보다 한 뼘 위', D: '딱 대한민국 평균', E: '조금만 더 힘내요', F: '숫자는 숫자일 뿐!' })[g];
-  }
 
   function countUp(el, to) {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) { el.textContent = to; return; }
-    const t0 = performance.now(), dur = 900;
-    function tick(t) {
-      const k = Math.min(1, (t - t0) / dur);
-      el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to; return; }
+    const t0 = performance.now();
+    (function tick(t) { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); })(t0);
   }
-
-  function radarPoints(groups, cx, cy, R) {
-    const n = groups.length;
-    return groups.map((g, i) => {
-      const a = -Math.PI / 2 + i * 2 * Math.PI / n;
-      return { a, x: cx + Math.cos(a) * R * g.v, y: cy + Math.sin(a) * R * g.v };
-    });
-  }
+  function polar(i, n, cx, cy, R) { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R, cy + Math.sin(a) * R]; }
   function drawRadar(groups) {
-    const svg = $('#radar'), cx = 160, cy = 150, R = 105, n = groups.length;
+    const cx = 160, cy = 150, R = 105, n = groups.length;
+    const poly = k => groups.map((_, i) => polar(i, n, cx, cy, R * k).map(v => v.toFixed(1)).join(',')).join(' ');
     let h = '';
-    [0.25, 0.5, 0.75, 1].forEach(k => {
-      const pts = groups.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return (cx + Math.cos(a) * R * k).toFixed(1) + ',' + (cy + Math.sin(a) * R * k).toFixed(1); });
-      h += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="var(--line)" stroke-width="1"/>';
-    });
+    [0.25, 0.5, 0.75, 1].forEach(k => { h += '<polygon points="' + poly(k) + '" fill="none" stroke="var(--line)"/>'; });
     groups.forEach((g, i) => {
-      const a = -Math.PI / 2 + i * 2 * Math.PI / n;
-      h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(a) * R).toFixed(1) + '" y2="' + (cy + Math.sin(a) * R).toFixed(1) + '" stroke="var(--line)"/>';
-      const lx = cx + Math.cos(a) * (R + 22), ly = cy + Math.sin(a) * (R + 22);
+      const [x, y] = polar(i, n, cx, cy, R), [lx, ly] = polar(i, n, cx, cy, R + 22);
+      h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="var(--line)"/>';
       h += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 5).toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="600" fill="var(--muted)">' + g.g + '</text>';
     });
-    // 평균선(0.5)
-    const avg = groups.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return (cx + Math.cos(a) * R * .5).toFixed(1) + ',' + (cy + Math.sin(a) * R * .5).toFixed(1); });
-    h += '<polygon points="' + avg.join(' ') + '" fill="none" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1.2"/>';
-    const pts = radarPoints(groups, cx, cy, R);
-    h += '<polygon points="' + pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ') + '" fill="var(--primary)" fill-opacity=".22" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round"/>';
-    pts.forEach(p => { h += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3.5" fill="var(--primary)"/>'; });
-    h += '<text x="' + (cx) + '" y="296" text-anchor="middle" font-size="11" fill="var(--muted)">점선 = 평균(중간값)</text>';
-    svg.innerHTML = h;
+    h += '<polygon points="' + poly(0.5) + '" fill="none" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1.2"/>';
+    const pts = groups.map((g, i) => polar(i, n, cx, cy, R * g.v));
+    h += '<polygon points="' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ') + '" fill="var(--primary)" fill-opacity=".22" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round"/>';
+    pts.forEach(p => { h += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" fill="var(--primary)"/>'; });
+    h += '<text x="' + cx + '" y="296" text-anchor="middle" font-size="11" fill="var(--muted)">점선 = 보통(중간값)</text>';
+    $('#radar').innerHTML = h;
   }
 
-  // ---------- 공유 / 이미지 ----------
-  function toast(msg) {
-    const t = $('#toast'); t.textContent = msg; t.classList.add('on');
-    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2000);
-  }
-  function shareText() {
-    const r = last.r;
-    return '결혼시장 내 점수는 ' + Math.round(r.final) + '점 (' + r.grade.g + '등급, 상위 ' + fmtTop(r.top) + ')! 너는 몇 점?';
-  }
+  // ---------- 공유 ----------
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2000); }
+  const shareUrl = () => SITE_URL + '#' + encode(last.sex, last.answers);
+  const shareText = () => '결혼시장 내 점수는 ' + Math.round(last.r.final) + '점 (' + last.r.grade.g + '등급, 상위 ' + fmtTop(last.r.top) + ')! 너는 몇 점?';
   $('#shareBtn').addEventListener('click', async () => {
     if (!last) return;
-    const url = location.href.split('#')[0] + '#r=' + (last.sex === 'male' ? 'm' : 'f') + '-' + last.answers.join('.');
-    const data = { title: '결혼시장 내 점수는?', text: shareText(), url };
-    if (navigator.share) {
-      try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-    }
-    try { await navigator.clipboard.writeText(data.text + ' ' + url); toast('링크를 복사했어요'); }
-    catch (e) { prompt('아래 링크를 복사하세요', url); }
+    const data = { title: '결혼시장 내 점수는?', text: shareText(), url: shareUrl() };
+    if (navigator.share) { try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(data.text + ' ' + data.url); toast('링크를 복사했어요'); } catch (e) { prompt('아래 링크를 복사하세요', data.url); }
   });
 
+  if (KAKAO_JS_KEY) {
+    const sc = document.createElement('script');
+    sc.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
+    sc.crossOrigin = 'anonymous';
+    sc.onload = () => { try { if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY); $('#kakaoBtn').hidden = false; } catch (e) {} };
+    document.head.appendChild(sc);
+    $('#kakaoBtn').addEventListener('click', () => {
+      if (!last || !window.Kakao) return;
+      Kakao.Share.sendDefault({
+        objectType: 'feed',
+        content: { title: '결혼시장 내 점수: ' + Math.round(last.r.final) + '점 (' + last.r.grade.g + '등급)', description: '같은 성별 중 상위 ' + fmtTop(last.r.top) + ' · 너는 몇 점일까?', imageUrl: SITE_URL + 'assets/og.png', link: { mobileWebUrl: shareUrl(), webUrl: shareUrl() } },
+        buttons: [{ title: '결과 보기', link: { mobileWebUrl: shareUrl(), webUrl: shareUrl() } }, { title: '나도 해보기', link: { mobileWebUrl: SITE_URL, webUrl: SITE_URL } }]
+      });
+    });
+  }
+
   async function makeImage() {
-    const r = last.r, sex = last.sex;
-    const W = 1080, H = 1350, c = document.createElement('canvas');
+    const r = last.r, W = 1080, H = 1350, c = document.createElement('canvas');
     c.width = W; c.height = H;
     const g = c.getContext('2d');
     try { await document.fonts.ready; } catch (e) {}
@@ -550,47 +606,30 @@
     g.fillStyle = '#fff8f4'; g.fillRect(0, 0, W, H);
     g.fillStyle = '#ff6b4a'; g.fillRect(0, 0, W, 16);
     g.textAlign = 'center';
-    g.fillStyle = '#7a6f69'; g.font = '600 40px ' + F;
-    g.fillText((sex === 'male' ? '남성' : '여성') + ' · ' + r.ageOpt.label + ' 결혼시장 점수', W / 2, 140);
-    g.fillStyle = '#1f1a17'; g.font = '900 240px ' + F;
-    g.fillText(String(Math.round(r.final)), W / 2, 380);
-    g.fillStyle = '#7a6f69'; g.font = '700 52px ' + F;
-    g.fillText('/ 100', W / 2, 450);
-    // 등급 배지
-    g.fillStyle = '#ff6b4a'; roundRect(g, W / 2 - 230, 500, 460, 96, 48); g.fill();
-    g.fillStyle = '#fff'; g.font = '800 48px ' + F;
-    g.fillText(r.grade.g + '등급 · 상위 ' + fmtTop(r.top), W / 2, 565);
-    // 레이더
+    g.fillStyle = '#7a6f69'; g.font = '600 40px ' + F; g.fillText(r.c.who + ' · 만 ' + last.answers.age + '세 결혼시장 점수', W / 2, 140);
+    g.fillStyle = '#1f1a17'; g.font = '900 240px ' + F; g.fillText(String(Math.round(r.final)), W / 2, 380);
+    g.fillStyle = '#7a6f69'; g.font = '700 52px ' + F; g.fillText('/ 100', W / 2, 450);
+    g.fillStyle = '#ff6b4a'; rr(g, W / 2 - 240, 500, 480, 96, 48); g.fill();
+    g.fillStyle = '#fff'; g.font = '800 48px ' + F; g.fillText(r.grade.g + '등급 · 상위 ' + fmtTop(r.top), W / 2, 565);
     const cx = W / 2, cy = 960, R = 230, n = r.groups.length;
     g.strokeStyle = '#f0e3db'; g.lineWidth = 2;
-    [0.25, 0.5, 0.75, 1].forEach(k => {
-      g.beginPath();
-      r.groups.forEach((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; const x = cx + Math.cos(a) * R * k, y = cy + Math.sin(a) * R * k; i ? g.lineTo(x, y) : g.moveTo(x, y); });
-      g.closePath(); g.stroke();
-    });
+    [0.25, 0.5, 0.75, 1].forEach(k => { g.beginPath(); r.groups.forEach((_, i) => { const [x, y] = polar(i, n, cx, cy, R * k); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.stroke(); });
     g.fillStyle = '#7a6f69'; g.font = '700 34px ' + F;
-    r.groups.forEach((gr, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; g.fillText(gr.g, cx + Math.cos(a) * (R + 55), cy + Math.sin(a) * (R + 55) + 12); });
-    const pts = radarPoints(r.groups, cx, cy, R);
-    g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath();
+    r.groups.forEach((gr, i) => { const [x, y] = polar(i, n, cx, cy, R + 55); g.fillText(gr.g, x, y + 12); });
+    g.beginPath(); r.groups.forEach((gr, i) => { const [x, y] = polar(i, n, cx, cy, R * gr.v); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath();
     g.fillStyle = 'rgba(255,107,74,.25)'; g.fill(); g.strokeStyle = '#ff6b4a'; g.lineWidth = 6; g.lineJoin = 'round'; g.stroke();
-    g.fillStyle = '#7a6f69'; g.font = '500 32px ' + F;
-    g.fillText('2025 국가통계 기반 결혼시장 점수 계산기', W / 2, H - 36);
+    g.fillStyle = '#7a6f69'; g.font = '500 32px ' + F; g.fillText('yourfacescore.netlify.app · 국세청·국가통계 기반', W / 2, H - 36);
     return c;
   }
-  function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   $('#saveBtn').addEventListener('click', async () => {
     if (!last) return;
     const c = await makeImage();
     c.toBlob(async blob => {
       const file = new File([blob], 'yourscore.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], text: shareText() }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-      }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'yourscore.png';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: shareText() }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'yourscore.png';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       toast('이미지를 저장했어요');
     }, 'image/png');
   });
@@ -599,26 +638,26 @@
   $('#retryBtn').addEventListener('click', reset);
   $('#homeBtn').addEventListener('click', reset);
 
-  // ---------- 공유 링크로 들어온 경우 ----------
+  // ---------- 공유 링크 복원 ----------
   function fromHash() {
     const m = location.hash.match(/^#r=([mf])-([\d.]+)$/);
-    if (!m) return false;
+    if (!m) return;
     const sex = m[1] === 'm' ? 'male' : 'female';
-    const answers = m[2].split('.').map(Number);
-    if (answers.length !== QS.length) return false;
-    const ageOpts = Y.getOptions(QS[0], sex);
-    if (!(answers[0] < ageOpts.length)) return false;
-    const bd = ageOpts[answers[0]].band;
+    const vals = m[2].split('.').map(Number);
+    if (vals.length !== QS.length) return;
+    const answers = {};
     for (let i = 0; i < QS.length; i++) {
-      const n = Y.getOptions(QS[i], sex, bd).length;
-      if (!Number.isInteger(answers[i]) || answers[i] < 0 || answers[i] >= n) return false;
+      const q = QS[i], v = vals[i];
+      if (!Number.isFinite(v) || v < 0) return;
+      if (q.type === 'choice') { if (!Number.isInteger(v) || v >= Y.optionsOf(q, sex).length) return; }
+      else { const rg = Y.sliderRange(q, sex); if (v < rg.min || v > rg.max * 5 || v > 10000000) return; }
+      answers[q.id] = v;
     }
-    let own = null;
-    try { own = sessionStorage.getItem('ys-own'); } catch (e) {}
+    let own = null; try { own = sessionStorage.getItem('ys-own'); } catch (e) {}
     renderResult(sex, answers, own !== location.hash);
-    return true;
   }
   fromHash();
+  window.addEventListener('hashchange', fromHash);
 })();
 </script>
 </body>

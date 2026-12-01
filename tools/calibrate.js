@@ -1,18 +1,22 @@
 #!/usr/bin/env node
 /* 가상 인구 몬테카를로 시뮬레이션 → 점수 보정값(calibration.js) 생성
  * 사용: node tools/calibrate.js [표본수]
- * - 항목 간 상관: 가우시안 코퓰라 (사회경제 요인 ses, 외모 요인 looks, 생활습관 요인 life)
- * - 결과: 성별마다 raw 점수 최저/중앙/최고, 최종 점수 백분위표(0~100)
+ * - 백분위형 문항은 응답 백분위가 균등분포라는 성질을 이용 (v = u)
+ * - 항목 간 상관: 가우시안 코퓰라 (사회경제 ses, 외모 looks, 생활습관 life)
+ * - 결과: 성별마다 raw 최저/중앙/최고, 최종 점수 천분위표(0~1000)
  */
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const YS = require('../config.js');
+const Y = require('../config.js');
 
-const N = parseInt(process.argv[2] || '200000', 10);
-const LOADING = { ses: 0.6, looks: 0.35, life: 0.35 };
+const N = parseInt(process.argv[2] || '300000', 10);
+const LOADING = { ses: 0.55, looks: 0.35, life: 0.35 };
+const G_LOAD = 0.3; // 모든 항목에 공통으로 걸리는 일반 요인 (좋은 조건끼리 함께 나타나는 경향)
+const PARENT_IDS = ['parentAsset', 'parentCare'];
+const AGE_SHARE = [['20-24', 10], ['25-29', 25], ['30-34', 30], ['35-39', 20], ['40-44', 10], ['45-49', 5]];
+const MIN_P = { income: 0.01, selfAsset: 0.03, parentAsset: 0.05 };
 
-// 재현 가능한 난수 (mulberry32) + Box-Muller
 let seed = 20261201;
 function rand() {
   seed |= 0; seed = seed + 0x6D2B79F5 | 0;
@@ -20,64 +24,59 @@ function rand() {
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
   return ((t ^ t >>> 14) >>> 0) / 4294967296;
 }
-function randn() {
-  let u = 0; while (u === 0) u = rand();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand());
+function randn() { let u = 0; while (u === 0) u = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand()); }
+
+function drawAge() {
+  let r = rand() * 100;
+  for (const [b, s] of AGE_SHARE) { if (r < s) { const lo = +b.split('-')[0]; return lo + Math.floor(rand() * 5); } r -= s; }
+  return 31;
 }
 
-function pickByShare(opts, u) {
-  const total = opts.reduce((a, o) => a + o.share, 0);
-  let cum = 0; // 아래(마지막)부터 누적
-  for (let i = opts.length - 1; i >= 0; i--) {
-    cum += opts[i].share / total;
-    if (u < cum) return opts[i];
+function bounds(sex) {
+  let min = 0, max = 0;
+  for (const q of Y.QUESTIONS) {
+    const w = q.weight[sex];
+    let lo, hi;
+    if (q.type === 'choice') { const ps = Y.optionsOf(q, sex).map(o => o.p); lo = Math.min(...ps); hi = Math.max(...ps); }
+    else if (q.id === 'age') { lo = Math.min(Y.ageScore(sex, 20), Y.ageScore(sex, 49)); hi = 1; }
+    else if (q.id === 'weight') { lo = 0.02; hi = 1; }
+    else { lo = MIN_P[q.id] || 0; hi = 1; }
+    min += w * lo; max += w * hi;
   }
-  return opts[0];
-}
-function pickByRange(opts, u) {
-  const ranged = opts.filter(o => o.range);
-  for (const o of ranged) if (u >= o.lo && u < o.hi) return o;
-  // 경계 밖이면 가장 가까운 끝
-  return u >= 0.5 ? ranged[0] : ranged[ranged.length - 1];
+  return { min, max };
 }
 
 function simulate(sex) {
-  const ageQ = YS.QUESTIONS.find(q => q.id === 'age');
-  const ageOpts = ageQ.options[sex];
-  const optCache = {};
-  for (const b of YS.AGE_BANDS) for (const q of YS.QUESTIONS) if (q.dynamic) optCache[q.id + b] = YS.getOptions(q, sex, b);
-
   const raws = new Float64Array(N);
+  const bmi = Y.BMI_DIST[sex];
   for (let n = 0; n < N; n++) {
-    const z = { ses: randn(), looks: randn(), life: randn() };
-    const ageOpt = pickByShare(ageOpts, rand());
-    const band = ageOpt.band;
+    const z = { ses: randn(), looks: randn(), life: randn() }, zg = randn();
+    const age = drawAge();
     let raw = 0;
-    for (const q of YS.QUESTIONS) {
+    for (const q of Y.QUESTIONS) {
       const w = q.weight[sex];
-      let opt;
-      if (q.id === 'age') opt = ageOpt;
+      let v;
+      if (q.id === 'age') v = Y.ageScore(sex, age);
       else {
-        const lam = q.latent ? LOADING[q.latent] : 0;
-        const u = YS.normCdf(lam * z[q.latent || 'ses'] * (q.latent ? 1 : 0) + Math.sqrt(1 - lam * lam) * randn());
-        if (q.dynamic) opt = pickByRange(optCache[q.id + band], u);
-        else opt = pickByShare(YS.getOptions(q, sex), u);
+        let lam = q.latent ? LOADING[q.latent] : 0;
+        if (PARENT_IDS.includes(q.id)) lam = 0.45;
+        const zz = lam * (q.latent ? z[q.latent] : 0) + G_LOAD * zg + Math.sqrt(1 - lam * lam - G_LOAD * G_LOAD) * randn();
+        const u = Y.normCdf(zz);
+        if (q.id === 'weight') v = Y.bmiScore(sex, bmi.mean - bmi.sd * zz * 0.999);
+        else if (q.type === 'choice') { const o = Y.optionsOf(q, sex).find(o => u < o.hi) || Y.optionsOf(q, sex).at(-1); v = o.p; }
+        else v = Math.max(MIN_P[q.id] || 0, u);
       }
-      raw += w * YS.valueOf(q, sex, opt);
+      raw += w * v;
     }
     raws[n] = raw;
   }
   raws.sort();
-  const b = YS.rawBounds(sex);
+  const b = bounds(sex);
   const median = raws[Math.floor(N / 2)];
   const calib = { [sex]: { min: b.min, max: b.max, median } };
   const quantiles = [];
-  for (let i = 0; i <= 100; i++) {
-    const idx = Math.min(N - 1, Math.floor(i / 100 * (N - 1)));
-    quantiles.push(+YS.toFinal(raws[idx], sex, calib).toFixed(2));
-  }
-  let mean = 0; for (const r of raws) mean += r; mean /= N;
-  return { min: +b.min.toFixed(3), max: +b.max.toFixed(3), median: +median.toFixed(3), meanRaw: +mean.toFixed(3), quantiles };
+  for (let i = 0; i <= 1000; i++) quantiles.push(+Y.toFinal(raws[Math.min(N - 1, Math.floor(i / 1000 * (N - 1)))], sex, calib).toFixed(2));
+  return { min: +b.min.toFixed(3), max: +b.max.toFixed(3), median: +median.toFixed(3), quantiles };
 }
 
 const out = { generated: new Date().toISOString().slice(0, 10), samples: N, male: simulate('male'), female: simulate('female') };
@@ -85,12 +84,10 @@ const file = path.join(__dirname, '..', 'calibration.js');
 fs.writeFileSync(file, '/* tools/calibrate.js 가 생성한 파일 — 직접 고치지 마세요 */\nwindow.YS_CALIB = ' + JSON.stringify(out) + ';\n');
 
 for (const sex of ['male', 'female']) {
-  const c = out[sex];
-  const q = c.quantiles;
-  console.log(`[${sex}] raw min ${c.min} / median ${c.median} / mean ${c.meanRaw} / max ${c.max}`);
-  console.log(`  최종점수 분위: p1 ${q[1]} p10 ${q[10]} p25 ${q[25]} p50 ${q[50]} p75 ${q[75]} p90 ${q[90]} p95 ${q[95]} p99 ${q[99]}`);
-  const calib = { [sex]: c };
-  console.log('  등급 경계(최종점수):', YS.GRADES.slice(0, -1).map(g => `${g.g}≥${q[100 - g.top]}`).join(' '));
-  console.log('  검증 50점→상위', YS.topPercent(50, sex, calib).toFixed(1) + '%', '| 80점→상위', YS.topPercent(80, sex, calib).toFixed(1) + '%');
+  const c = out[sex], q = c.quantiles, calib = { [sex]: c };
+  console.log(`[${sex}] raw min ${c.min} / median ${c.median} / max ${c.max}`);
+  console.log(`  분위 점수: p1 ${q[10]} p10 ${q[100]} p25 ${q[250]} p50 ${q[500]} p75 ${q[750]} p90 ${q[900]} p95 ${q[950]} p99 ${q[990]} p99.9 ${q[999]}`);
+  console.log('  등급 경계:', Y.GRADES.slice(0, -1).map(g => `${g.g}≥${q[1000 - g.top * 10]}`).join(' '));
+  console.log('  검증 50점→상위', Y.topPercent(50, sex, calib).toFixed(1) + '%');
 }
 console.log('wrote', file);
