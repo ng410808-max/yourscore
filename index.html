@@ -1,387 +1,625 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <title>결혼정보회사 점수 계산기</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>
-    html {
-      box-sizing: border-box;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>결혼시장 내 점수는? | 2025 국가통계 기반 점수 계산기</title>
+<meta name="description" content="소득·학력·자산·키 등을 2025년 국가통계와 비교해 결혼시장에서 내 위치를 점수와 상위 %로 알려드려요. 1분이면 끝!">
+<meta name="theme-color" content="#ff6b4a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="결혼시장 내 점수는 몇 점일까?">
+<meta property="og:description" content="2025 국가통계로 계산한 나의 결혼시장 점수와 상위 %. 1분 테스트">
+<meta property="og:image" content="https://ng410808-max.github.io/yourscore/assets/og.png">
+<meta property="og:url" content="https://ng410808-max.github.io/yourscore/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --bg: #fff8f4;
+    --surface: #ffffff;
+    --surface-2: #fff1ea;
+    --text: #1f1a17;
+    --muted: #7a6f69;
+    --line: #f0e3db;
+    --primary: #ff6b4a;
+    --primary-ink: #ffffff;
+    --primary-soft: #ffe3da;
+    --accent: #6c5ce7;
+    --good: #12b886;
+    --shadow: 0 6px 24px rgba(160, 80, 40, .08);
+    --radius: 18px;
+    --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17130f;
+      --surface: #221c18;
+      --surface-2: #2b231e;
+      --text: #f5ede8;
+      --muted: #ab9d94;
+      --line: #3a302a;
+      --primary: #ff7a5c;
+      --primary-soft: #43271f;
+      --accent: #9d8ff5;
+      --shadow: 0 6px 24px rgba(0, 0, 0, .35);
     }
-    *, *:before, *:after {
-      box-sizing: inherit;
-    }
-    body {
-      font-family: 'Noto Sans KR', sans-serif;
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 16px;
-      background: #fafafb;
-      color: #222;
-      line-height: 1.6;
-    }
-    h1 {
-      text-align: center;
-      color: #2c3e50;
-      font-size: 2em;
-      margin-bottom: 1.2em;
-    }
-    label {
-      display: block;
-      font-weight: 500;
-      margin-top: 1.5em;
-      margin-bottom: 0.3em;
-      font-size: 1.08em;
-    }
-    select, button {
-      width: 100%;
-      padding: 12px;
-      font-size: 1em;
-      border: 1px solid #ccc;
-      border-radius: 0.6em;
-      background: #fff;
-      margin-top: 0.1em;
-      margin-bottom: 0.2em;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-      appearance: none;
-    }
-    select:focus, button:focus {
-      outline: 2px solid #6aa5ff;
-      outline-offset: 2px;
-    }
-    button {
-      background: #e67e22;
-      color: #fff;
-      border: none;
-      font-weight: bold;
-      letter-spacing: 1px;
-      margin-top: 2em;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    button:hover, button:active {
-      background: #ca7117;
-    }
-    .hidden { display: none; }
-    .result {
-      margin-top: 2em;
-      font-size: 1.25em;
-      font-weight: bold;
-      color: #e67e22;
-      text-align: center;
-      white-space: pre-line;
-    }
-    img {
-      width: 100%;
-      max-width: 340px;
-      display: block;
-      margin: 1.5em auto 0 auto;
-      border-radius: 12px;
-      box-shadow: 0 3px 8px rgba(30,40,40,0.06);
-    }
-    h2 {
-      margin-top: 2.5em;
-      text-align: center;
-      font-size: 1.13em;
-      color: #4682B4;
-      font-weight: 500;
-    }
-    /* PAYPAL 버튼 */
-    .pp-HG9KNC262PLAC {
-      text-align: center;
-      border: none;
-      border-radius: 0.5em;
-      min-width: 10em;
-      padding: 0 1.5em;
-      height: 2.5em;
-      font-weight: bold;
-      background-color: #FFD140;
-      color: #000;
-      font-family: inherit;
-      font-size: 1em;
-      line-height: 1.3em;
-      cursor: pointer;
-      margin: 2em auto 0 auto;
-      display: block;
-      box-shadow: 0 2px 8px rgba(170,140,30,0.07);
-    }
-    /* 반응형 모바일 */
-    @media (max-width: 480px) {
-      body {
-        padding: 10px;
-      }
-      h1 {
-        font-size: 1.3em;
-      }
-      select, button {
-        font-size: 1em;
-        padding: 10px;
-      }
-      img {
-        max-width: 95vw;
-      }
-      h2 {
-        font-size: 1em;
-      }
-    }
-  </style>
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+  }
+  button { font: inherit; color: inherit; }
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px);
+  }
+  .screen { display: none; flex: 1; flex-direction: column; animation: fade .35s ease; }
+  .screen.on { display: flex; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* top bar */
+  .bar { display: flex; align-items: center; gap: 8px; height: 48px; }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent;
+    display: grid; place-items: center; cursor: pointer; color: var(--muted);
+  }
+  .icon-btn:active { background: var(--surface-2); }
+  .icon-btn svg { width: 24px; height: 24px; }
+  .spacer { flex: 1; }
+  .progress { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 99px; transition: width .3s ease; }
+  .step-count { font-size: 13px; color: var(--muted); min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* intro */
+  .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 8px 0 16px; }
+  .badge { align-self: center; font-size: 13px; font-weight: 600; color: var(--primary); background: var(--primary-soft); padding: 6px 12px; border-radius: 99px; }
+  .hero h1 { font-size: clamp(28px, 8vw, 36px); line-height: 1.25; margin: 16px 0 8px; letter-spacing: -0.02em; }
+  .hero h1 em { font-style: normal; color: var(--primary); }
+  .hero p { margin: 0 0 28px; color: var(--muted); font-size: 16px; }
+  .hero-art { width: 180px; height: 140px; margin: 0 auto 8px; }
+  .gender { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .gender button {
+    border: 2px solid var(--line); background: var(--surface); border-radius: var(--radius);
+    padding: 20px 12px; cursor: pointer; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-size: 18px; font-weight: 700; transition: transform .12s, border-color .12s;
+  }
+  .gender button:active { transform: scale(.97); border-color: var(--primary); }
+  .gender .emoji { font-size: 40px; line-height: 1; }
+  .meta-row { display: flex; justify-content: center; gap: 16px; margin-top: 20px; color: var(--muted); font-size: 13px; }
+
+  /* question */
+  .q-wrap { flex: 1; display: flex; flex-direction: column; padding-top: 16px; }
+  .q-group { font-size: 13px; font-weight: 700; color: var(--primary); }
+  .q-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 4px; line-height: 1.35; }
+  .q-hint { font-size: 14px; color: var(--muted); margin: 0 0 20px; min-height: 1em; }
+  .opts { display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px;
+    padding: 14px 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface);
+    text-align: left; cursor: pointer; transition: border-color .12s, background .12s, transform .1s;
+  }
+  .opt:active { transform: scale(.985); }
+  .opt .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: grid; place-items: center; }
+  .opt .txt { flex: 1; min-width: 0; }
+  .opt b { display: block; font-size: 16px; font-weight: 600; }
+  .opt small { display: block; font-size: 13px; color: var(--muted); margin-top: 1px; }
+  .opt.sel { border-color: var(--primary); background: var(--primary-soft); }
+  .opt.sel .dot { border-color: var(--primary); background: var(--primary); }
+  .opt.sel .dot::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+  .opt:focus-visible, .btn:focus-visible, .gender button:focus-visible, .icon-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* result */
+  .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-top: 14px; }
+  .score-card { text-align: center; padding: 28px 20px 24px; position: relative; overflow: hidden; }
+  .score-card .label { color: var(--muted); font-size: 14px; }
+  .score { font-size: 72px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .score small { font-size: 22px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+  .grade-row { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 10px; }
+  .grade { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 28px; font-weight: 900; color: #fff; background: var(--primary); }
+  .grade-name { text-align: left; }
+  .grade-name b { display: block; font-size: 18px; }
+  .grade-name span { font-size: 14px; color: var(--muted); }
+  .top-pct { margin-top: 16px; font-size: 16px; }
+  .top-pct b { color: var(--primary); font-size: 20px; }
+  .card h2 { font-size: 17px; margin: 0 0 12px; }
+  .radar { width: 100%; max-width: 320px; display: block; margin: 0 auto; }
+  .items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .items li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: baseline; }
+  .items .nm { font-weight: 600; font-size: 15px; }
+  .items .pt { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .items .meter { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .items .meter i { display: block; height: 100%; border-radius: 99px; background: var(--primary); }
+  .items .note { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .btn {
+    min-height: 52px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 700; font-size: 16px;
+    display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+  }
+  .btn.primary { background: var(--primary); color: var(--primary-ink); }
+  .btn.ghost { background: var(--surface-2); color: var(--text); }
+  .btn.wide { grid-column: 1 / -1; }
+  .btn svg { width: 20px; height: 20px; }
+  details { font-size: 13px; color: var(--muted); }
+  details summary { cursor: pointer; font-weight: 600; color: var(--text); font-size: 14px; padding: 4px 0; }
+  details ul { padding-left: 18px; margin: 8px 0 0; }
+  details li { margin-bottom: 4px; }
+  details a { color: var(--muted); }
+  .disclaimer { font-size: 12px; color: var(--muted); text-align: center; margin: 20px 0 4px; }
+  .foot { display: flex; justify-content: center; gap: 14px; margin-top: 8px; font-size: 12px; }
+  .foot a, .foot button { color: var(--muted); background: none; border: 0; padding: 4px; cursor: pointer; text-decoration: underline; font-size: 12px; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%) translateY(20px);
+    background: #222; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 14px; opacity: 0; pointer-events: none; transition: .25s;
+  }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+  .shared-banner { background: var(--primary-soft); color: var(--text); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-top: 8px; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .screen { animation: none; } * { transition: none !important; } }
+</style>
 </head>
 <body>
+<div class="app">
 
-<h1>결혼정보회사 점수 계산기</h1>
+  <!-- 인트로 -->
+  <section class="screen on" id="intro" aria-labelledby="introTitle">
+    <div class="bar"><div class="spacer"></div>
+      <button class="icon-btn" data-music aria-label="배경음악 켜기/끄기"></button>
+    </div>
+    <div class="hero">
+      <svg class="hero-art" viewBox="0 0 180 140" aria-hidden="true">
+        <circle cx="64" cy="70" r="44" fill="var(--primary-soft)"/>
+        <circle cx="116" cy="70" r="44" fill="var(--primary)" opacity=".18"/>
+        <path d="M90 104c-22-14-34-26-34-41a17 17 0 0 1 34-6 17 17 0 0 1 34 6c0 15-12 27-34 41z" fill="var(--primary)"/>
+        <text x="90" y="80" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="sans-serif">?</text>
+      </svg>
+      <span class="badge">2025 국가통계 기반</span>
+      <h1 id="introTitle">결혼시장에서<br><em>내 점수</em>는 몇 점?</h1>
+      <p>소득·학력·자산·키를 같은 성별·나이대와<br>비교해서 상위 몇 %인지 알려드려요</p>
+      <div class="gender" role="group" aria-label="성별 선택">
+        <button type="button" data-sex="male"><span class="emoji" aria-hidden="true">🙋‍♂️</span>남자</button>
+        <button type="button" data-sex="female"><span class="emoji" aria-hidden="true">🙋‍♀️</span>여자</button>
+      </div>
+      <div class="meta-row"><span>⏱ 약 1분</span><span>📝 12문항</span><span>🔒 저장 안 함</span></div>
+    </div>
+  </section>
 
-<label for="gender">성별 선택</label>
-<select id="gender" onchange="toggleForm()">
-  <option value="">-- 성별 선택 --</option>
-  <option value="male">남자</option>
-  <option value="female">여자</option>
-</select>
+  <!-- 문항 -->
+  <section class="screen" id="quiz" aria-live="polite">
+    <div class="bar">
+      <button class="icon-btn" id="backBtn" aria-label="이전 문항">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+      <span class="step-count" id="stepCount"></span>
+      <button class="icon-btn" data-music aria-label="배경음악 켜기/끄기"></button>
+    </div>
+    <div class="q-wrap">
+      <div class="q-group" id="qGroup"></div>
+      <h2 class="q-title" id="qTitle"></h2>
+      <p class="q-hint" id="qHint"></p>
+      <div class="opts" id="opts" role="radiogroup" aria-labelledby="qTitle"></div>
+    </div>
+  </section>
 
-<!-- 남자용 폼 -->
-<form id="maleForm" class="hidden" autocomplete="off">
-  <label>학력 (대학원 졸업은 한등급 위 선택)</label>
-  <select name="education">
-    <option value="10">SKY</option>
-    <option value="8">서강대, 성균관대 등</option>
-    <option value="6">중앙대, 경희대 등</option>
-    <option value="4">건국대, 홍익대 등</option>
-    <option value="2">지방대/전문대</option>
-    <option value="0">고졸 이하</option>
-  </select>
-  <label>직업 안정성</label>
-  <select name="job">
-    <option value="5">공무원, 교사, 군인, 판검사</option>
-    <option value="4">전문직, 공기업</option>
-    <option value="3">대기업, 중견기업</option>
-    <option value="2">중소기업, 자영업</option>
-    <option value="1">비정규직</option>
-    <option value="0">무직</option>
-  </select>
-  <label>연소득</label>
-  <select name="income">
-    <option value="30">5억 이상</option>
-    <option value="27">2~5억</option>
-    <option value="23">1~2억</option>
-    <option value="19">8천~1억</option>
-    <option value="15">6천~8천</option>
-    <option value="11">5천~6천</option>
-    <option value="8">4천~5천</option>
-    <option value="5">3천~4천</option>
-    <option value="2">2천~3천</option>
-    <option value="0">2천 미만</option>
-  </select>
-  <label>외모</label>
-  <select name="appearance">
-    <option value="15">잘생겼다는 말을 자주 듣는다 + 키 큰편</option>
-    <option value="12">얼굴 평균 이상 + 키 큰편</option>
-    <option value="9">얼굴 평균 + 키 평균</option>
-    <option value="6">얼굴 평균 이하 + 키 평균 이하</option>
-    <option value="3">외모가 전부는 아니잖아라는 말을 들어본적 있다</option>
-  </select>
-  <label>나이</label>
-  <select name="age">
-    <option value="5">20~29</option>
-    <option value="4">30~34</option>
-    <option value="3">35~39</option>
-    <option value="2">40~44</option>
-    <option value="1">45~49</option>
-  </select>
-  <label>몸매 골격근량</label>
-  <select name="body">
-    <option value="15">49% 이상</option>
-    <option value="11">45~48%</option>
-    <option value="7">40~44%</option>
-    <option value="3">36~39%</option>
-    <option value="0">35% 미만</option>
-  </select>
-  <label>부모 자산</label>
-  <select name="asset">
-    <option value="5">9.5억 이상</option>
-    <option value="4">4.8억 ~ 9.5억</option>
-    <option value="3">2.5억 ~ 4.8억</option>
-    <option value="2">9천 ~ 2.5억</option>
-    <option value="1">9천 미만</option>
-  </select>
-  <label>성격/인성</label>
-  <select name="personality">
-    <option value="10">고맙다는 말을 자주 듣는다</option>
-    <option value="8">성격 좋다는 말을 자주 듣는다</option>
-    <option value="6">성격이 좋다는 말을 가끔 듣는다</option>
-    <option value="4">성격이 안맞는다는 말을 가끔 듣는다</option>
-    <option value="2">성격이 안맞는다는 말을 자주 듣는다</option>
-  </select>
-  <label>건강/생활습관</label>
-  <select name="health">
-    <option value="5">비흡연 & 주5회이상 운동 & 술 안함</option>
-    <option value="4">비흡연 & 주3회이상 운동 & 술 가끔함</option>
-    <option value="3">비흡연 & 주2회이상 운동 & 주 1회 이상 술</option>
-    <option value="2">흡연 & 운동 거의 안함 & 술 가끔함</option>
-    <option value="1">흡연 & 운동 아예 안함 & 술 좋아함</option>
-    <option value="0">몸이 자주 아픔</option>
-  </select>
-</form>
+  <!-- 결과 -->
+  <section class="screen" id="result">
+    <div class="bar">
+      <button class="icon-btn" id="homeBtn" aria-label="처음으로">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      </button>
+      <div class="spacer"></div>
+      <button class="icon-btn" data-music aria-label="배경음악 켜기/끄기"></button>
+    </div>
+    <div id="sharedBanner" class="shared-banner" hidden>친구가 공유한 결과예요. 나도 해볼까요?</div>
 
-<!-- 여자용 폼 -->
-<form id="femaleForm" class="hidden" autocomplete="off">
-  <label>학력</label>
-  <select name="education">
-    <option value="10">SKY</option>
-    <option value="8">서강대, 성균관대 등</option>
-    <option value="6">중앙대, 경희대 등</option>
-    <option value="4">건국대, 홍익대 등</option>
-    <option value="2">지방대/전문대</option>
-    <option value="0">고졸 이하</option>
-  </select>
-  <label>직업 안정성</label>
-  <select name="job">
-    <option value="5">공무원, 교사, 군인, 판검사</option>
-    <option value="4">전문직, 공기업</option>
-    <option value="3">대기업, 중견기업</option>
-    <option value="2">중소기업, 자영업</option>
-    <option value="1">비정규직</option>
-    <option value="0">무직</option>
-  </select>
-  <label>연소득</label>
-  <select name="income">
-    <option value="20">5억 이상</option>
-    <option value="19">2~5억</option>
-    <option value="17">1~2억</option>
-    <option value="15">8천~1억</option>
-    <option value="13">6천~8천</option>
-    <option value="10">5천~6천</option>
-    <option value="7">4천~5천</option>
-    <option value="5">3천~4천</option>
-    <option value="3">2천~3천</option>
-    <option value="1">2천 미만</option>
-  </select>
-  <label>외모</label>
-  <select name="appearance">
-    <option value="20">예쁘다는 말을 자주 듣는다 + 키 평균 이상</option>
-    <option value="15">얼굴 평균 이상 + 키 평균 이상</option>
-    <option value="10">얼굴 평균 + 키 평균</option>
-    <option value="5">평균 이하  + 키 평균 이하 </option>
-    <option value="0">외모가 전부는 아니잖아라는 말을 들어본적 있다</option>
-  </select>
-  <label>나이</label>
-  <select name="age">
-    <option value="10">20~24</option>
-    <option value="8">25~29</option>
-    <option value="6">30~34</option>
-    <option value="4">35~39</option>
-    <option value="2">40~</option>
-  </select>
-  <label>몸매 체지방률</label>
-  <select name="body">
-    <option value="15">10~13%  +  D 이상</option>
-    <option value="11">14~20%  +  C 이상</option>
-    <option value="7">21~24%   +  B 이상 </option>
-    <option value="3">25~31%   +  A 이상</option>
-    <option value="0">32% 이상 +  A 이상</option>
-  </select>
-  <label>부모 자산</label>
-  <select name="asset">
-    <option value="5">9.5억 이상</option>
-    <option value="4">4.8억 ~ 9.5억</option>
-    <option value="3">2.5억 ~ 4.8억</option>
-    <option value="2">9천 ~ 2.5억</option>
-    <option value="1">9천 미만</option>
-  </select>
-  <label>성격/인성</label>
-  <select name="personality">
-    <option value="10">고맙다는 말을 자주 듣는다</option>
-    <option value="8">성격 좋다는 말을 자주 듣는다</option>
-    <option value="6">성격이 좋다는 말을 가끔 듣는다</option>
-    <option value="4">성격이 안맞는다는 말을 가끔 듣는다</option>
-    <option value="2">성격이 안맞는다는 말을 자주 듣는다</option>
-  </select>
-  <label>건강/생활습관</label>
-  <select name="health">
-    <option value="5">비흡연 & 주5회이상 운동 & 술 안함</option>
-    <option value="4">비흡연 & 주3회이상 운동 & 술 가끔함</option>
-    <option value="3">비흡연 & 주2회이상 운동 & 주 1회 이상 술</option>
-    <option value="2">흡연 & 운동 거의 안함 & 술 가끔함</option>
-    <option value="1">흡연 & 운동 아예 안함 & 술 좋아함</option>
-    <option value="0">몸이 자주 아픔</option>
-  </select>
-</form>
+    <div class="card score-card">
+      <div class="label" id="resSex">결혼시장 점수</div>
+      <div class="score"><span id="scoreNum">0</span><small> / 100</small></div>
+      <div class="grade-row">
+        <div class="grade" id="gradeBadge">-</div>
+        <div class="grade-name"><b id="gradeName"></b><span id="gradeDesc"></span></div>
+      </div>
+      <div class="top-pct" id="topPct"></div>
+    </div>
 
-<button onclick="calculateScore()">점수 계산하기</button>
+    <div class="card">
+      <h2>항목별 밸런스</h2>
+      <svg class="radar" id="radar" viewBox="0 0 320 300" role="img" aria-label="항목별 점수 레이더 차트"></svg>
+    </div>
 
-<div class="result" id="result">총점: -</div>
+    <div class="card">
+      <h2>항목별 상세</h2>
+      <ul class="items" id="items"></ul>
+    </div>
 
-<!-- 여기에 넣으세요! -->
-<div id="averageInfo" style="display:none; text-align:center;">
-  <h2>결과가 50점이면 평균 입니다.</h2>
-  <img src="https://blog.kakaocdn.net/dna/ew02ax/btsPNOBfrdH/AAAAAAAAAAAAAAAAAAAAALOMJHoBlAIlZPFn2qupkUD_a4DmxUuXe-IDxBk5RY-e/img.gif?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&expires=1756652399&allow_ip=&allow_referer=&signature=%2FdBGTSijBx1JSwauwpMc07wtNnM%3D" alt="GIF 이미지" style="max-width:620px; margin:1.2em auto;">
+    <div class="btns">
+      <button class="btn primary" id="shareBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+        공유하기
+      </button>
+      <button class="btn ghost" id="saveBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        이미지 저장
+      </button>
+      <button class="btn ghost wide" id="retryBtn" type="button">다시 하기</button>
+      <a class="btn ghost wide" href="https://redchupa.com/entry/%EA%B2%B0%ED%98%BC-%EC%8B%9C%EC%9E%A5%EC%97%90%EC%84%9C-%EB%82%B4%EC%A0%90%EC%88%98%EB%8A%94-%EB%AA%87%EC%A0%90%EC%9D%BC%EA%B9%8C-%EA%B2%B0%ED%98%BC%EC%A0%95%EB%B3%B4%ED%9A%8C%EC%82%AC-%EC%A0%90%EC%88%98-%ED%85%8C%EC%8A%A4%ED%8A%B8" target="_blank" rel="noopener">📖 점수 해설 글 보기</a>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>점수는 어떻게 계산되나요?</summary>
+        <ul>
+          <li>항목마다 내 선택이 같은 성별(소득·키는 같은 나이대까지)에서 <b>상위 몇 %</b>인지 계산하고, 그 백분위에 항목 가중치를 곱해 더해요.</li>
+          <li>가상 인구 20만 명으로 시뮬레이션해서 <b>딱 중간인 사람이 50점</b>이 되도록 맞췄어요. 등급은 동성 중 상위 1%(S)·5%(A)·15%(B)·35%(C)·65%(D)·90%(E) 기준이에요.</li>
+          <li>나이는 평균 초혼연령(남 33.9세, 여 31.6세) 전후를, 여성 체형은 건강 범위(체지방 18~24%)를 기준으로 점수를 매겨요.</li>
+          <li>외모·성격·직업 분포는 공식 통계가 없어 추정치예요.</li>
+        </ul>
+      </details>
+      <details style="margin-top:8px">
+        <summary>데이터 출처</summary>
+        <ul>
+          <li>소득: 국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」 성·연령별 평균·중위소득 (2026.2)</li>
+          <li>부모 자산: 2025 가계금융복지조사 순자산 분위 경계값 (KOSIS DT_1HDAAA21)</li>
+          <li>나이: 2025 혼인·이혼 통계 평균 초혼연령 (2026.3)</li>
+          <li>키: 제8차 한국인 인체치수조사 (국가기술표준원)</li>
+          <li>체성분: 한국인 18~39세 체성분 기준치 (Korean J Intern Med, 2015)</li>
+          <li>학력: OECD 교육지표 2025 (25~34세 고등교육 이수율 70.6%)</li>
+          <li>흡연·음주: 2024 국민건강영양조사 (질병관리청)</li>
+        </ul>
+      </details>
+    </div>
+
+    <p class="disclaimer">재미로 보는 지표예요. 사람의 가치는 숫자로 매길 수 없어요 🙂</p>
+    <div class="foot">
+      <a href="https://www.paypal.com/ncp/payment/HG9KNC262PLAC" target="_blank" rel="noopener">☕ 개발자 응원하기</a>
+    </div>
+  </section>
 </div>
 
+<div class="toast" id="toast" role="status"></div>
+<audio id="bgm" src="assets/bgm.mp3" loop preload="none"></audio>
 
+<script src="config.js?v=20261201"></script>
+<script src="calibration.js?v=20261201"></script>
 <script>
-  function toggleForm() {
-    const gender = document.getElementById("gender").value;
-    document.getElementById("maleForm").classList.add("hidden");
-    document.getElementById("femaleForm").classList.add("hidden");
+(function () {
+  'use strict';
+  const Y = window.YS, CAL = window.YS_CALIB;
+  const $ = s => document.querySelector(s);
+  const QS = Y.QUESTIONS;
+  const state = { sex: null, answers: [], step: 0 };
 
-    if (gender === "male") {
-      document.getElementById("maleForm").classList.remove("hidden");
-    } else if (gender === "female") {
-      document.getElementById("femaleForm").classList.remove("hidden");
-    }
-    document.getElementById("result").innerText = "총점: -";
+  // ---------- 저장소 (실패해도 동작) ----------
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  // ---------- 배경음악 ----------
+  const bgm = $('#bgm');
+  bgm.volume = 0.35;
+  let musicOn = store.get('ys-music') !== 'off';
+  const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>';
+  function paintMusic() {
+    const playing = !bgm.paused;
+    document.querySelectorAll('[data-music]').forEach(b => {
+      b.innerHTML = playing ? ICON_ON : ICON_OFF;
+      b.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    });
+  }
+  function playMusic() {
+    const p = bgm.play();
+    if (p && p.catch) p.catch(() => {}).finally(paintMusic); else paintMusic();
+  }
+  document.querySelectorAll('[data-music]').forEach(b => b.addEventListener('click', () => {
+    if (bgm.paused) { musicOn = true; playMusic(); } else { musicOn = false; bgm.pause(); }
+    store.set('ys-music', musicOn ? 'on' : 'off');
+    paintMusic();
+  }));
+  bgm.addEventListener('play', paintMusic);
+  bgm.addEventListener('pause', paintMusic);
+  paintMusic();
+
+  // ---------- 화면 전환 ----------
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+    window.scrollTo(0, 0);
   }
 
-  function calculateScore() {
-    const gender = document.getElementById("gender").value;
-    const form = document.getElementById(gender + "Form");
-    if (!form) return;
+  function band() {
+    const ageIdx = state.answers[0];
+    if (ageIdx == null) return '30-34';
+    return Y.getOptions(QS[0], state.sex).at(ageIdx).band;
+  }
 
-    let total = 0;
-    for (let el of form.elements) {
-      if (el.tagName === 'SELECT') {
-        total += parseInt(el.value);
+  // ---------- 문항 ----------
+  function renderQuestion() {
+    const q = QS[state.step];
+    const opts = Y.getOptions(q, state.sex, band());
+    $('#qGroup').textContent = q.group;
+    $('#qTitle').textContent = q.title;
+    $('#qHint').textContent = q.hint || '';
+    $('#stepCount').textContent = (state.step + 1) + '/' + QS.length;
+    $('#progressFill').style.width = (state.step / QS.length * 100) + '%';
+    const box = $('#opts');
+    box.innerHTML = '';
+    opts.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt' + (state.answers[state.step] === i ? ' sel' : '');
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', state.answers[state.step] === i ? 'true' : 'false');
+      b.innerHTML = '<span class="dot"></span><span class="txt"><b></b>' + (o.sub ? '<small></small>' : '') + '</span>';
+      b.querySelector('b').textContent = o.label;
+      if (o.sub) b.querySelector('small').textContent = o.sub;
+      b.addEventListener('click', () => choose(i, b));
+      box.appendChild(b);
+    });
+  }
+  let locking = false;
+  function choose(i, el) {
+    if (locking) return;
+    locking = true;
+    state.answers[state.step] = i;
+    // 나이가 바뀌면 나이대에 따라 달라지는 문항(소득·키) 응답은 그대로 두되 인덱스만 유지
+    document.querySelectorAll('.opt').forEach(o => { o.classList.remove('sel'); o.setAttribute('aria-checked', 'false'); });
+    el.classList.add('sel'); el.setAttribute('aria-checked', 'true');
+    setTimeout(() => {
+      locking = false;
+      if (state.step < QS.length - 1) { state.step++; renderQuestion(); }
+      else finish();
+    }, 220);
+  }
+  $('#backBtn').addEventListener('click', () => {
+    if (state.step === 0) { show('intro'); return; }
+    state.step--; renderQuestion();
+  });
+
+  document.querySelectorAll('[data-sex]').forEach(b => b.addEventListener('click', () => {
+    state.sex = b.dataset.sex; state.answers = []; state.step = 0;
+    if (musicOn && bgm.paused) playMusic();
+    show('quiz'); renderQuestion();
+  }));
+
+  // ---------- 점수 계산 ----------
+  function compute(sex, answers) {
+    const ageOpt = Y.getOptions(QS[0], sex).at(answers[0]);
+    const bd = ageOpt.band;
+    let raw = 0;
+    const items = [];
+    QS.forEach((q, i) => {
+      const opt = Y.getOptions(q, sex, bd).at(answers[i]);
+      const v = Y.valueOf(q, sex, opt);
+      const w = q.weight[sex];
+      raw += w * v;
+      items.push({ q, opt, v, w, pts: w * v, kind: Y.kindOf(q, sex) });
+    });
+    const final = Y.toFinal(raw, sex, CAL);
+    const top = Y.topPercent(final, sex, CAL);
+    const grade = Y.gradeOf(top);
+    const groups = Y.GROUPS.map(g => {
+      const its = items.filter(it => it.q.group === g);
+      const w = its.reduce((a, it) => a + it.w, 0);
+      const p = its.reduce((a, it) => a + it.pts, 0);
+      return { g, v: w ? p / w : 0, pts: p, w };
+    });
+    return { raw, final, top, grade, items, groups, band: bd, ageOpt };
+  }
+
+  const fmtTop = t => t < 1 ? '1% 미만' : (t >= 99.5 ? '99%' : (t < 10 ? (Math.floor(t * 10) / 10).toFixed(1) : Math.round(t)) + '%');
+  const bandLabel = b => b.replace('-', '~') + '세';
+  function noteFor(it, sex, bd) {
+    const top = (1 - it.v) * 100;
+    const who = sex === 'male' ? '남성' : '여성';
+    switch (it.q.id) {
+      case 'age': return '평균 초혼연령 ' + (sex === 'male' ? '남 33.9세' : '여 31.6세') + ' (2025)';
+      case 'income': return it.opt.fixedP != null ? '소득 없음' : bandLabel(bd) + ' ' + who + ' 임금근로자 중 상위 ' + fmtTop(top);
+      case 'height': return bandLabel(bd) + ' ' + who + ' 중 상위 ' + fmtTop(top);
+      case 'body': return it.kind === 'score' ? '건강 범위(체지방 18~24%) 기준 점수' : '같은 연령대 ' + who + ' 골격근 비율 상위 ' + fmtTop(top);
+      case 'asset': return '전국 가구 순자산 ' + it.opt.sub;
+      case 'smoke': return sex === 'male' ? '성인 남성 흡연율 28.5%' : '성인 여성 흡연율 4.2%';
+      default: return '상위 ' + fmtTop(top) + (['face', 'personality', 'job'].includes(it.q.id) ? ' (추정)' : '');
+    }
+  }
+
+  // ---------- 결과 ----------
+  let last = null;
+  function finish() {
+    const hash = 'r=' + (state.sex === 'male' ? 'm' : 'f') + '-' + state.answers.join('.');
+    history.replaceState(null, '', '#' + hash);
+    try { sessionStorage.setItem('ys-own', '#' + hash); } catch (e) {}
+    renderResult(state.sex, state.answers, false);
+  }
+
+  function renderResult(sex, answers, shared) {
+    const r = compute(sex, answers);
+    last = { sex, answers, r };
+    $('#sharedBanner').hidden = !shared;
+    $('#resSex').textContent = (sex === 'male' ? '남성' : '여성') + ' · ' + r.ageOpt.label + ' 결혼시장 점수';
+    $('#gradeBadge').textContent = r.grade.g;
+    $('#gradeName').textContent = r.grade.g + '등급 · ' + r.grade.name;
+    $('#gradeDesc').textContent = gradeComment(r.grade.g);
+    $('#topPct').innerHTML = '같은 성별 중 <b>상위 ' + fmtTop(r.top) + '</b>';
+    countUp($('#scoreNum'), Math.round(r.final));
+    drawRadar(r.groups);
+    const ul = $('#items'); ul.innerHTML = '';
+    const byGroup = {};
+    r.items.forEach(it => { (byGroup[it.q.group] = byGroup[it.q.group] || []).push(it); });
+    Y.GROUPS.forEach(g => {
+      const its = byGroup[g]; if (!its) return;
+      its.forEach(it => {
+        const li = document.createElement('li');
+        li.innerHTML = '<span class="nm"></span><span class="pt"></span><span class="meter"><i></i></span><span class="note"></span>';
+        li.querySelector('.nm').textContent = itemName(it.q) + ' · ' + it.opt.label;
+        li.querySelector('.pt').textContent = it.pts.toFixed(1) + ' / ' + it.w;
+        li.querySelector('.meter i').style.width = Math.max(2, it.v * 100) + '%';
+        li.querySelector('.note').textContent = noteFor(it, sex, r.band);
+        ul.appendChild(li);
+      });
+    });
+    show('result');
+  }
+  const ITEM_NAMES = { age: '나이', income: '연소득', education: '학력', job: '직업', height: '키', face: '얼굴', body: '체형', asset: '부모 자산', personality: '성격', smoke: '흡연', exercise: '운동', drink: '음주' };
+  const itemName = q => ITEM_NAMES[q.id] || q.group;
+  function gradeComment(g) {
+    return ({ S: '결정사 VIP 라운지 직행', A: '어딜 가도 인기 많은 편', B: '충분히 매력적인 조건', C: '평균보다 한 뼘 위', D: '딱 대한민국 평균', E: '조금만 더 힘내요', F: '숫자는 숫자일 뿐!' })[g];
+  }
+
+  function countUp(el, to) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { el.textContent = to; return; }
+    const t0 = performance.now(), dur = 900;
+    function tick(t) {
+      const k = Math.min(1, (t - t0) / dur);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function radarPoints(groups, cx, cy, R) {
+    const n = groups.length;
+    return groups.map((g, i) => {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      return { a, x: cx + Math.cos(a) * R * g.v, y: cy + Math.sin(a) * R * g.v };
+    });
+  }
+  function drawRadar(groups) {
+    const svg = $('#radar'), cx = 160, cy = 150, R = 105, n = groups.length;
+    let h = '';
+    [0.25, 0.5, 0.75, 1].forEach(k => {
+      const pts = groups.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return (cx + Math.cos(a) * R * k).toFixed(1) + ',' + (cy + Math.sin(a) * R * k).toFixed(1); });
+      h += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="var(--line)" stroke-width="1"/>';
+    });
+    groups.forEach((g, i) => {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(a) * R).toFixed(1) + '" y2="' + (cy + Math.sin(a) * R).toFixed(1) + '" stroke="var(--line)"/>';
+      const lx = cx + Math.cos(a) * (R + 22), ly = cy + Math.sin(a) * (R + 22);
+      h += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 5).toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="600" fill="var(--muted)">' + g.g + '</text>';
+    });
+    // 평균선(0.5)
+    const avg = groups.map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return (cx + Math.cos(a) * R * .5).toFixed(1) + ',' + (cy + Math.sin(a) * R * .5).toFixed(1); });
+    h += '<polygon points="' + avg.join(' ') + '" fill="none" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1.2"/>';
+    const pts = radarPoints(groups, cx, cy, R);
+    h += '<polygon points="' + pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ') + '" fill="var(--primary)" fill-opacity=".22" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round"/>';
+    pts.forEach(p => { h += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3.5" fill="var(--primary)"/>'; });
+    h += '<text x="' + (cx) + '" y="296" text-anchor="middle" font-size="11" fill="var(--muted)">점선 = 평균(중간값)</text>';
+    svg.innerHTML = h;
+  }
+
+  // ---------- 공유 / 이미지 ----------
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2000);
+  }
+  function shareText() {
+    const r = last.r;
+    return '결혼시장 내 점수는 ' + Math.round(r.final) + '점 (' + r.grade.g + '등급, 상위 ' + fmtTop(r.top) + ')! 너는 몇 점?';
+  }
+  $('#shareBtn').addEventListener('click', async () => {
+    if (!last) return;
+    const url = location.href.split('#')[0] + '#r=' + (last.sex === 'male' ? 'm' : 'f') + '-' + last.answers.join('.');
+    const data = { title: '결혼시장 내 점수는?', text: shareText(), url };
+    if (navigator.share) {
+      try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(data.text + ' ' + url); toast('링크를 복사했어요'); }
+    catch (e) { prompt('아래 링크를 복사하세요', url); }
+  });
+
+  async function makeImage() {
+    const r = last.r, sex = last.sex;
+    const W = 1080, H = 1350, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    try { await document.fonts.ready; } catch (e) {}
+    const F = getComputedStyle(document.body).fontFamily;
+    g.fillStyle = '#fff8f4'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#ff6b4a'; g.fillRect(0, 0, W, 16);
+    g.textAlign = 'center';
+    g.fillStyle = '#7a6f69'; g.font = '600 40px ' + F;
+    g.fillText((sex === 'male' ? '남성' : '여성') + ' · ' + r.ageOpt.label + ' 결혼시장 점수', W / 2, 140);
+    g.fillStyle = '#1f1a17'; g.font = '900 240px ' + F;
+    g.fillText(String(Math.round(r.final)), W / 2, 380);
+    g.fillStyle = '#7a6f69'; g.font = '700 52px ' + F;
+    g.fillText('/ 100', W / 2, 450);
+    // 등급 배지
+    g.fillStyle = '#ff6b4a'; roundRect(g, W / 2 - 230, 500, 460, 96, 48); g.fill();
+    g.fillStyle = '#fff'; g.font = '800 48px ' + F;
+    g.fillText(r.grade.g + '등급 · 상위 ' + fmtTop(r.top), W / 2, 565);
+    // 레이더
+    const cx = W / 2, cy = 960, R = 230, n = r.groups.length;
+    g.strokeStyle = '#f0e3db'; g.lineWidth = 2;
+    [0.25, 0.5, 0.75, 1].forEach(k => {
+      g.beginPath();
+      r.groups.forEach((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; const x = cx + Math.cos(a) * R * k, y = cy + Math.sin(a) * R * k; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+      g.closePath(); g.stroke();
+    });
+    g.fillStyle = '#7a6f69'; g.font = '700 34px ' + F;
+    r.groups.forEach((gr, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; g.fillText(gr.g, cx + Math.cos(a) * (R + 55), cy + Math.sin(a) * (R + 55) + 12); });
+    const pts = radarPoints(r.groups, cx, cy, R);
+    g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath();
+    g.fillStyle = 'rgba(255,107,74,.25)'; g.fill(); g.strokeStyle = '#ff6b4a'; g.lineWidth = 6; g.lineJoin = 'round'; g.stroke();
+    g.fillStyle = '#7a6f69'; g.font = '500 32px ' + F;
+    g.fillText('2025 국가통계 기반 결혼시장 점수 계산기', W / 2, H - 36);
+    return c;
+  }
+  function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+  $('#saveBtn').addEventListener('click', async () => {
+    if (!last) return;
+    const c = await makeImage();
+    c.toBlob(async blob => {
+      const file = new File([blob], 'yourscore.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], text: shareText() }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
       }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'yourscore.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast('이미지를 저장했어요');
+    }, 'image/png');
+  });
+
+  function reset() { history.replaceState(null, '', location.pathname + location.search); show('intro'); }
+  $('#retryBtn').addEventListener('click', reset);
+  $('#homeBtn').addEventListener('click', reset);
+
+  // ---------- 공유 링크로 들어온 경우 ----------
+  function fromHash() {
+    const m = location.hash.match(/^#r=([mf])-([\d.]+)$/);
+    if (!m) return false;
+    const sex = m[1] === 'm' ? 'male' : 'female';
+    const answers = m[2].split('.').map(Number);
+    if (answers.length !== QS.length) return false;
+    const ageOpts = Y.getOptions(QS[0], sex);
+    if (!(answers[0] < ageOpts.length)) return false;
+    const bd = ageOpts[answers[0]].band;
+    for (let i = 0; i < QS.length; i++) {
+      const n = Y.getOptions(QS[i], sex, bd).length;
+      if (!Number.isInteger(answers[i]) || answers[i] < 0 || answers[i] >= n) return false;
     }
-
-    // 등급 계산
-    let grade = '';
-    if (total === 100) {
-      grade = 'S';
-    } else if (total >= 90) {
-      grade = 'A';
-    } else if (total >= 80) {
-      grade = 'B';
-    } else if (total >= 70) {
-      grade = 'C';
-    } else if (total >= 60) {
-      grade = 'D';
-    } else if (total >= 50) {
-      grade = 'E';
-    } else {
-      grade = 'F';
-    }
-
-    document.getElementById("result").innerText = `총점: ${total}점 / 100점 만점\n등급: ${grade}`;
-
-
-    // 평균 문구 및 이미지 노출
-    document.getElementById("averageInfo").style.display = "block";
-    
-    // 10초 후 리다이렉트
-    setTimeout(function() {
-    window.location.href = "https://redchupa.com/entry/%EA%B2%B0%ED%98%BC-%EC%8B%9C%EC%9E%A5%EC%97%90%EC%84%9C-%EB%82%B4%EC%A0%90%EC%88%98%EB%8A%94-%EB%AA%87%EC%A0%90%EC%9D%BC%EA%B9%8C-%EA%B2%B0%ED%98%BC%EC%A0%95%EB%B3%B4%ED%9A%8C%EC%82%AC-%EC%A0%90%EC%88%98-%ED%85%8C%EC%8A%A4%ED%8A%B8";
-    }, 10000);
-
+    let own = null;
+    try { own = sessionStorage.getItem('ys-own'); } catch (e) {}
+    renderResult(sex, answers, own !== location.hash);
+    return true;
   }
-
-
+  fromHash();
+})();
 </script>
-
-
-<!-- PAYPAL Code Start-->
-<form action="https://www.paypal.com/ncp/payment/HG9KNC262PLAC" method="post" target="_blank">
-  <input class="pp-HG9KNC262PLAC" type="submit" value="If you enjoyed this, Click" />
-</form>
-<!-- PAYPAL Code End -->
-
 </body>
 </html>
